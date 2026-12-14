@@ -1,0 +1,1685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#050814" />
+  <title>AZ STORE — Earn, Refer & Digital Marketplace</title>
+  <style>
+    :root {
+      --bg-deep: #050814;
+      --bg-app: linear-gradient(180deg, #070c1b 0%, #050814 100%);
+      --bg-card: rgba(15, 23, 42, 0.82);
+      --bg-input: rgba(7, 11, 20, 0.86);
+      --bg-modal: #0d1326;
+      --bg-nav: rgba(7, 11, 22, 0.95);
+      --border-glass: rgba(255, 255, 255, 0.12);
+      --border-gold: rgba(251, 191, 36, 0.44);
+      --purple-600: #7c3aed;
+      --purple-500: #8b5cf6;
+      --gold-500: #f59e0b;
+      --gold-400: #fbbf24;
+      --gold-300: #fde68a;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --success: #10b981;
+      --danger: #ef4444;
+      --info: #38bdf8;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    body.light-mode {
+      --bg-deep: #f1f5f9;
+      --bg-app: linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%);
+      --bg-card: rgba(255, 255, 255, 0.92);
+      --bg-input: #ffffff;
+      --bg-modal: #ffffff;
+      --bg-nav: rgba(255, 255, 255, 0.97);
+      --border-glass: rgba(15, 23, 42, 0.12);
+      --border-gold: rgba(217, 119, 6, 0.45);
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --gold-300: #b45309;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top right, #231652 0%, var(--bg-deep) 55%, #02040a 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+    body.light-mode { background: linear-gradient(135deg, #e0e7ff 0%, #f8fafc 60%, #fef3c7 100%); }
+
+    .app-container {
+      width: 100%; max-width: 480px; min-height: 100vh; background: var(--bg-app);
+      position: relative; display: flex; flex-direction: column;
+      box-shadow: 0 0 80px rgba(0, 0, 0, 0.6); overflow: hidden;
+    }
+
+    .ambient-lights { position: fixed; top: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; height: 100vh; pointer-events: none; z-index: 0; overflow: hidden; }
+    .light-orb { position: absolute; border-radius: 50%; filter: blur(65px); opacity: 0.22; animation: orbFloat 9s infinite alternate ease-in-out; }
+    .orb-purple { width: 250px; height: 250px; background: #8b5cf6; top: -60px; left: -70px; }
+    .orb-gold { width: 230px; height: 230px; background: #f59e0b; top: 18%; right: -80px; animation-delay: 2s; opacity: 0.16; }
+    .orb-cyan { width: 220px; height: 220px; background: #38bdf8; bottom: 80px; left: -60px; animation-delay: 4s; opacity: 0.12; }
+    body.light-mode .light-orb { opacity: 0.13; }
+    @keyframes orbFloat { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(18px, 24px) scale(1.12); } }
+
+    .app-container > section { position: relative; z-index: 2; }
+    .hidden { display: none !important; }
+    .fade-in { animation: fadeIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    #loading-overlay { position: fixed; inset: 0; background: rgba(4, 7, 16, 0.88); backdrop-filter: blur(10px); z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+    .spinner { width: 44px; height: 44px; border: 3px solid rgba(251, 191, 36, 0.18); border-top-color: var(--gold-400); border-right-color: var(--purple-500); border-radius: 50%; animation: spin 0.72s linear infinite; }
+    #toast-container { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); width: calc(100% - 28px); max-width: 440px; z-index: 9998; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+    .toast { background: rgba(15, 23, 42, 0.96); border: 1px solid var(--border-glass); border-left: 4px solid var(--gold-400); color: #f8fafc; padding: 12px 14px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 500; box-shadow: 0 14px 32px rgba(0, 0, 0, 0.6); pointer-events: auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; animation: fadeIn 0.25s ease; }
+    .toast.success { border-left-color: var(--success); }
+    .toast.error { border-left-color: var(--danger); }
+    .toast.info { border-left-color: var(--info); }
+
+    /* ==================== ROMANTIC MOONLIGHT AUTH ==================== */
+    .auth-wrapper { min-height: 100vh; padding: 12px 15px 28px; display: flex; flex-direction: column; justify-content: flex-start; position: relative; }
+    .romantic-stage { position: relative; width: 100%; height: 245px; border-radius: 26px; overflow: hidden; border: 1px solid rgba(253, 230, 138, 0.38); box-shadow: 0 22px 55px rgba(0, 0, 0, 0.72), 0 0 40px rgba(139, 92, 246, 0.28); margin-bottom: -28px; z-index: 1; background: linear-gradient(180deg, #040715 0%, #16103a 48%, #341354 82%, #070a18 100%); }
+    .aurora-veil { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 65% 22%, rgba(251, 191, 36, 0.18), transparent 45%), linear-gradient(125deg, rgba(139, 92, 246, 0.2) 0%, transparent 45%, rgba(236, 72, 153, 0.14) 100%); animation: auroraDrift 7s infinite alternate ease-in-out; }
+    @keyframes auroraDrift { from { opacity: 0.65; transform: scale(1) translateX(-4px); } to { opacity: 1; transform: scale(1.06) translateX(6px); } }
+    .romantic-svg { width: 100%; height: 100%; display: block; position: relative; z-index: 2; }
+    .star { animation: twinkle 2.8s infinite ease-in-out alternate; }
+    .star.s2 { animation-delay: 0.7s; animation-duration: 2.2s; }
+    .star.s3 { animation-delay: 1.4s; animation-duration: 3.6s; }
+    @keyframes twinkle { 0% { opacity: 0.2; transform: scale(0.8); } 100% { opacity: 1; transform: scale(1.25); } }
+    .shooting-star { stroke-dasharray: 110; stroke-dashoffset: 110; opacity: 0; animation: shootStar 5.5s infinite ease-out; }
+    .shooting-star.ss2 { animation-delay: 2.8s; animation-duration: 7s; }
+    @keyframes shootStar { 0%, 62% { stroke-dashoffset: 110; opacity: 0; transform: translate(0, 0); } 68% { opacity: 1; } 82% { stroke-dashoffset: -110; opacity: 0; transform: translate(-130px, 54px); } 100% { opacity: 0; } }
+    .moon-aura { transform-origin: 318px 60px; animation: moonPulse 4s infinite ease-in-out alternate; }
+    @keyframes moonPulse { from { opacity: 0.5; transform: scale(0.94); } to { opacity: 0.92; transform: scale(1.1); } }
+    .couple-group { animation: coupleEnter 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    @keyframes coupleEnter { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+    .boy-head-kiss { transform-origin: 152px 142px; animation: foreheadKiss 6.2s infinite ease-in-out; }
+    @keyframes foreheadKiss { 0%, 18% { transform: rotate(-4deg) translate(0, 0); } 38%, 62% { transform: rotate(13deg) translate(6px, 3px); } 82%, 100% { transform: rotate(-4deg) translate(0, 0); } }
+    .girl-head-lean { transform-origin: 181px 152px; animation: girlLean 6.2s infinite ease-in-out; }
+    @keyframes girlLean { 0%, 18% { transform: rotate(3deg); } 38%, 62% { transform: rotate(-6deg) translate(-2px, 1px); } 82%, 100% { transform: rotate(3deg); } }
+    .girl-hair-breeze { transform-origin: 185px 142px; animation: hairBreeze 3.2s infinite ease-in-out alternate; }
+    @keyframes hairBreeze { from { transform: rotate(0deg) skewX(0deg); } to { transform: rotate(-4deg) skewX(-4deg); } }
+    .kiss-sparkle { transform-origin: 170px 140px; animation: kissGlow 6.2s infinite ease-in-out; }
+    @keyframes kissGlow { 0%, 34% { opacity: 0; transform: scale(0.3) translateY(5px); } 48%, 58% { opacity: 1; transform: scale(1.25) translateY(-4px); } 74%, 100% { opacity: 0; transform: scale(0.8) translateY(-22px); } }
+    .rise-heart { opacity: 0; animation: riseHeart 4.8s infinite ease-out; }
+    .rise-heart.h2 { animation-delay: 2.2s; }
+    @keyframes riseHeart { 0%, 35% { opacity: 0; transform: translateY(0) scale(0.5); } 52% { opacity: 0.9; transform: translateY(-18px) scale(1); } 85%, 100% { opacity: 0; transform: translateY(-48px) scale(0.7); } }
+    .firefly { animation: floatFly 4.8s infinite ease-in-out alternate; }
+    .firefly.f2 { animation-delay: 1.1s; animation-duration: 5.8s; }
+    .firefly.f3 { animation-delay: 2.1s; animation-duration: 4.3s; }
+    @keyframes floatFly { 0% { transform: translate(0, 0); opacity: 0.25; } 50% { opacity: 1; } 100% { transform: translate(14px, -24px); opacity: 0.3; } }
+    .stage-badge-top { position: absolute; top: 12px; left: 14px; z-index: 6; background: rgba(5, 8, 20, 0.65); backdrop-filter: blur(10px); border: 1px solid rgba(253, 230, 138, 0.4); padding: 5px 12px; border-radius: 999px; font-size: 11px; font-weight: 700; color: #fde68a; }
+
+    .auth-card-border { position: relative; z-index: 5; padding: 1.5px; border-radius: 27px; background: linear-gradient(135deg, rgba(251, 191, 36, 0.72), rgba(139, 92, 246, 0.65), rgba(56, 189, 248, 0.55), rgba(251, 191, 36, 0.72)); background-size: 250% 250%; animation: borderShimmer 5s ease infinite, cardRise 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards; box-shadow: 0 -10px 35px rgba(0, 0, 0, 0.55), 0 22px 55px rgba(0, 0, 0, 0.8); }
+    @keyframes borderShimmer { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+    @keyframes cardRise { from { opacity: 0; transform: translateY(26px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .auth-card { background: rgba(11, 16, 33, 0.94); color: #f8fafc; border-radius: 25.5px; padding: 22px 18px 20px; backdrop-filter: blur(22px); }
+
+    /* Buttons & Forms */
+    .btn { border: none; outline: none; cursor: pointer; font-family: inherit; font-weight: 600; font-size: 13.5px; padding: 11px 14px; border-radius: var(--radius-sm); display: inline-flex; align-items: center; justify-content: center; gap: 7px; transition: transform 0.15s ease, opacity 0.2s ease; position: relative; overflow: hidden; }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(135deg, var(--purple-600), #5b21b6); color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 8px 24px -6px rgba(124, 58, 237, 0.65); }
+    .btn-gold { background: linear-gradient(135deg, #fde68a 0%, var(--gold-400) 45%, #d97706 100%); color: #090d16; font-weight: 800; box-shadow: inset 0 1px 0 rgba(255,255,255,0.5), 0 8px 24px -6px rgba(245, 158, 11, 0.58); }
+    .btn-buy-solid { background: linear-gradient(135deg, #fbbf24, #d97706); color: #070b14; font-weight: 800; font-size: 11.5px; letter-spacing: 0.5px; text-transform: uppercase; border-radius: 8px; padding: 9px; width: 100%; }
+    .btn-gold::after, .btn-buy-solid::after, .btn-google::after { content: ""; position: absolute; top: 0; left: -120%; width: 55%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent); transform: skewX(-22deg); animation: btnSweep 4.2s infinite; }
+    @keyframes btnSweep { 0%, 72% { left: -120%; } 100% { left: 165%; } }
+    .btn-success { background: linear-gradient(135deg, #10b981, #059669); color: #fff; font-weight: 700; }
+    .btn-telegram { background: linear-gradient(135deg, #38bdf8, #0284c7); color: #fff; font-weight: 700; }
+    .btn-google { background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%); color: #0f172a; font-weight: 700; }
+    .btn-outline { background: rgba(148, 163, 184, 0.1); color: var(--text-main); border: 1px solid var(--border-glass); }
+    .btn-danger { background: rgba(239, 68, 68, 0.16); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .btn-sm { padding: 6px 10px; font-size: 11.5px; border-radius: 8px; }
+    .btn-block { width: 100%; }
+
+    .divider-or { display: flex; align-items: center; gap: 10px; margin: 14px 0; font-size: 11px; color: #94a3b8; font-weight: 600; }
+    .divider-or::before, .divider-or::after { content: ""; flex: 1; height: 1px; background: rgba(255,255,255,0.12); }
+
+    .tab-switch { display: grid; grid-template-columns: 1fr 1fr; background: rgba(7, 11, 20, 0.8); padding: 4px; border-radius: var(--radius-sm); margin-bottom: 14px; border: 1px solid rgba(255,255,255,0.12); }
+    .tab-switch button { background: transparent; border: none; color: #94a3b8; padding: 9px; font-weight: 600; font-size: 13px; border-radius: 8px; cursor: pointer; }
+    .tab-switch button.active { background: linear-gradient(135deg, var(--purple-600), #5b21b6); color: #fff; }
+
+    .form-group { margin-bottom: 11px; }
+    .form-label { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 5px; }
+    .form-control { width: 100%; background: var(--bg-input); border: 1px solid var(--border-glass); color: var(--text-main); padding: 10px 12px; border-radius: var(--radius-sm); font-size: 13.5px; outline: none; }
+    .auth-card .form-control { background: rgba(7,11,20,0.85); color: #f8fafc; border-color: rgba(255,255,255,0.14); }
+    .form-control:focus { border-color: var(--purple-500); box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.22); }
+
+    /* ==================== HEADER & TICKER ==================== */
+    .sticky-top-wrap { position: sticky; top: 0; z-index: 60; background: var(--bg-nav); backdrop-filter: blur(18px); }
+    .live-notice-strip { background: linear-gradient(90deg, #1e1b4b, #4c1d95, #1e1b4b); color: #fde68a; font-size: 12px; font-weight: 600; padding: 7px 12px; border-bottom: 1px solid rgba(251, 191, 36, 0.3); overflow: hidden; white-space: nowrap; }
+    .marquee-track { display: inline-block; padding-left: 100%; animation: marqueeScroll 20s linear infinite; }
+    @keyframes marqueeScroll { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
+
+    .editorial-header { border-bottom: 1px solid var(--border-glass); padding: 9px 12px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+    .header-left-tools, .header-right-tools { display: flex; align-items: center; gap: 5px; }
+    .header-left-tools { justify-self: start; }
+    .header-right-tools { justify-self: end; }
+    .header-center-brand { display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; }
+    .brand-emblem { width: 32px; height: 32px; border-radius: 10px; background: linear-gradient(135deg, var(--purple-600), var(--gold-500)); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 13px; color: #fff; box-shadow: 0 0 18px rgba(245, 158, 11, 0.45); }
+    .brand-wordmark { font-size: 9px; font-weight: 800; letter-spacing: 1.5px; color: var(--gold-400); margin-top: 2px; text-transform: uppercase; }
+
+    .icon-btn { width: 32px; height: 32px; border-radius: 9px; background: rgba(148, 163, 184, 0.1); border: 1px solid var(--border-glass); color: var(--text-main); display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative; font-size: 12px; font-weight: 700; }
+    .notif-dot { position: absolute; top: -4px; right: -4px; min-width: 15px; height: 15px; padding: 0 3px; border-radius: 999px; background: var(--danger); color: #fff; font-size: 9px; font-weight: 700; display: flex; align-items: center; justify-content: center; border: 2px solid var(--bg-deep); }
+
+    .search-drawer { padding: 10px 14px; background: var(--bg-modal); border-bottom: 1px solid var(--border-glass); display: flex; gap: 8px; align-items: center; }
+    .main-content { flex: 1; padding: 12px 14px 96px; overflow-y: auto; }
+    .card { background: var(--bg-card); backdrop-filter: blur(14px); border: 1px solid var(--border-glass); box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 10px 28px rgba(0,0,0,0.22); border-radius: var(--radius-lg); padding: 15px; margin-bottom: 13px; }
+
+    .dash-welcome { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .user-mini-avatar { width: 44px; height: 44px; border-radius: 14px; background: linear-gradient(135deg, var(--purple-600), var(--gold-500)); display: flex; align-items: center; justify-content: center; font-weight: 900; color: #fff; overflow: hidden; flex-shrink: 0; border: 1.5px solid var(--border-gold); }
+    .user-mini-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+    .wallet-hero { background: linear-gradient(135deg, #2e1065 0%, #1e1b4b 45%, #0f172a 100%); color: #f8fafc; border: 1px solid var(--border-gold); border-radius: 22px; padding: 18px; margin-bottom: 13px; position: relative; overflow: hidden; box-shadow: 0 18px 45px -10px rgba(124, 58, 237, 0.5); }
+    .wallet-hero::before { content: ""; position: absolute; top: -50%; left: -60%; width: 50%; height: 200%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent); transform: rotate(25deg); animation: cardSheen 5.5s infinite; pointer-events: none; }
+    @keyframes cardSheen { 0%, 65% { left: -60%; } 100% { left: 150%; } }
+    .wallet-points-main { font-size: 30px; font-weight: 800; background: linear-gradient(90deg, #fff 0%, #fde68a 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+    .stats-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 13px; }
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 13px; }
+    .stat-card { background: var(--bg-card); border: 1px solid var(--border-glass); border-radius: var(--radius-md); padding: 11px; }
+    .stat-label { font-size: 10.5px; color: var(--text-muted); font-weight: 600; }
+    .stat-value { font-size: 15px; font-weight: 800; margin-top: 3px; }
+
+    .quick-feature-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 13px; }
+    .qf-btn { background: var(--bg-card); border: 1px solid var(--border-glass); border-radius: 13px; padding: 9px 4px; display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--text-main); font-size: 10.5px; font-weight: 700; cursor: pointer; }
+
+    .filter-scroll { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; scrollbar-width: none; }
+    .filter-scroll::-webkit-scrollbar { display: none; }
+    .pill-btn { white-space: nowrap; padding: 6px 12px; border-radius: 999px; background: rgba(148, 163, 184, 0.1); border: 1px solid var(--border-glass); color: var(--text-muted); font-size: 11.5px; font-weight: 600; cursor: pointer; }
+    .pill-btn.active { background: linear-gradient(135deg, var(--purple-600), #5b21b6); color: #fff; border-color: rgba(251, 191, 36, 0.4); }
+
+    /* CLEAN FULL-LOGO STORE CARDS (NO OVERLAY ICON ON UPLOADED PICS!) */
+    .product-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+    .store-card { background: var(--bg-card); border: 1px solid var(--border-glass); box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; }
+    .store-showcase-img { height: 165px; position: relative; background: radial-gradient(circle at 50% 45%, rgba(139, 92, 246, 0.25) 0%, rgba(15, 23, 42, 0.9) 78%); display: flex; align-items: center; justify-content: center; cursor: pointer; overflow: hidden; padding: 0; }
+    .store-showcase-img img.full-logo-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .store-logo-fallback { width: 80px; height: 80px; border-radius: 20px; overflow: hidden; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55); border: 1.5px solid rgba(253, 230, 138, 0.45); background: #0f172a; }
+    .store-logo-fallback svg { width: 100%; height: 100%; display: block; }
+    .store-logo-center { width: 64px; height: 64px; border-radius: 16px; overflow: hidden; box-shadow: 0 8px 20px rgba(0,0,0,0.45); border: 1px solid rgba(253,230,138,0.45); background: #0f172a; }
+    .store-logo-center img, .store-logo-center svg { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .store-card-body { padding: 9px; }
+    .store-meta-row { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-bottom: 5px; }
+    .wish-inline-btn { background: transparent; border: none; font-size: 16px; cursor: pointer; color: var(--text-muted); line-height: 1; padding: 2px; }
+    .wish-inline-btn.saved { color: #fb7185; }
+    .store-title { font-size: 12px; font-weight: 700; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 4px; cursor: pointer; }
+    .store-price-row { display: flex; align-items: baseline; gap: 5px; flex-wrap: wrap; margin-bottom: 8px; }
+    .price-now { font-size: 14.5px; font-weight: 800; }
+    .price-old { font-size: 11px; color: var(--text-muted); text-decoration: line-through; }
+    .price-off { font-size: 10.5px; font-weight: 800; color: #fb7185; }
+
+    .streak-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin: 10px 0; }
+    .streak-day { background: rgba(148,163,184,0.1); border: 1px solid var(--border-glass); border-radius: 9px; padding: 6px 2px; text-align: center; font-size: 10px; font-weight: 700; }
+    .streak-day.claimed { background: rgba(16,185,129,0.2); border-color: var(--success); color: #10b981; }
+    .streak-day.today { background: rgba(251,191,36,0.2); border-color: var(--gold-400); color: var(--gold-400); }
+    .level-bar-bg { height: 7px; background: rgba(148,163,184,0.2); border-radius: 999px; overflow: hidden; margin-top: 7px; }
+    .level-bar-fill { height: 100%; background: linear-gradient(90deg, var(--purple-500), var(--gold-400)); border-radius: 999px; transition: width 0.5s ease; }
+
+    .spin-wheel-wrap { position: relative; width: 205px; height: 205px; margin: 12px auto; }
+    .spin-pointer { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); z-index: 5; width: 0; height: 0; border-left: 11px solid transparent; border-right: 11px solid transparent; border-top: 20px solid #fbbf24; }
+    .spin-wheel { width: 100%; height: 100%; border-radius: 50%; border: 4px solid var(--gold-400); box-shadow: 0 0 30px rgba(124, 58, 237, 0.55); transition: transform 3.8s cubic-bezier(0.15, 0.78, 0.14, 0.99); overflow: hidden; }
+
+    .order-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 12px 0 8px; }
+    .step-node { text-align: center; }
+    .step-dot { width: 22px; height: 22px; border-radius: 50%; margin: 0 auto 4px; background: rgba(148,163,184,0.2); border: 1px solid var(--border-glass); font-size: 10px; font-weight: 800; display: flex; align-items: center; justify-content: center; color: var(--text-muted); }
+    .step-node.done .step-dot { background: var(--success); color: #fff; border-color: var(--success); }
+    .step-node.active .step-dot { background: var(--gold-400); color: #090d16; border-color: var(--gold-400); }
+    .step-label { font-size: 9.5px; color: var(--text-muted); font-weight: 600; line-height: 1.2; }
+
+    .section-title { font-size: 15px; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
+    .task-item { background: var(--bg-card); border: 1px solid var(--border-glass); border-radius: var(--radius-md); padding: 12px; margin-bottom: 9px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .task-icon { width: 40px; height: 40px; flex-shrink: 0; border-radius: 11px; background: linear-gradient(135deg, rgba(124, 58, 237, 0.35), rgba(245, 158, 11, 0.25)); border: 1px solid rgba(251, 191, 36, 0.35); display: flex; align-items: center; justify-content: center; font-size: 17px; }
+    .task-info { flex: 1; min-width: 0; }
+    .task-title { font-size: 13px; font-weight: 700; }
+    .task-desc { font-size: 11px; color: var(--text-muted); }
+
+    .tx-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border-glass); gap: 10px; }
+    .tx-item:last-child { border-bottom: none; }
+    .faq-item { border: 1px solid var(--border-glass); border-radius: 11px; padding: 11px; margin-bottom: 8px; cursor: pointer; }
+    .faq-q { font-size: 13px; font-weight: 700; display: flex; justify-content: space-between; }
+    .faq-a { font-size: 12px; color: var(--text-muted); margin-top: 6px; line-height: 1.5; }
+    .chat-thread { display: flex; flex-direction: column; gap: 10px; max-height: 260px; overflow-y: auto; padding: 6px 0; }
+    .chat-msg { max-width: 85%; padding: 10px 13px; border-radius: 14px; font-size: 13px; line-height: 1.45; }
+    .chat-msg.user { align-self: flex-end; background: linear-gradient(135deg, var(--purple-600), #5b21b6); color: #fff; border-bottom-right-radius: 4px; }
+    .chat-msg.admin { align-self: flex-start; background: rgba(251, 191, 36, 0.16); border: 1px solid rgba(251, 191, 36, 0.38); border-bottom-left-radius: 4px; }
+
+    .admin-pay-box { background: rgba(245, 158, 11, 0.1); border: 1px dashed rgba(251, 191, 36, 0.55); border-radius: 14px; padding: 13px; margin-bottom: 12px; }
+    .whatsapp-notice-box { background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.42); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; font-size: 12px; color: var(--success); line-height: 1.5; }
+    .tg-banner { background: linear-gradient(90deg, rgba(14, 165, 233, 0.16), rgba(124, 58, 237, 0.2)); border: 1px solid rgba(56, 189, 248, 0.4); border-radius: 14px; padding: 9px 12px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+
+    .feature-list { list-style: none; display: flex; flex-direction: column; gap: 6px; margin: 10px 0; }
+    .feature-list li { font-size: 12.5px; display: flex; align-items: center; gap: 8px; }
+    .feature-list li::before { content: "✓"; color: var(--gold-400); font-weight: 900; }
+
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 700; }
+    .badge-gold { background: rgba(245, 158, 11, 0.18); color: var(--gold-400); border: 1px solid rgba(245, 158, 11, 0.35); }
+    .badge-purple { background: rgba(139, 92, 246, 0.2); color: #a78bfa; border: 1px solid rgba(139, 92, 246, 0.38); }
+    .badge-success { background: rgba(16, 185, 129, 0.16); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.32); }
+    .badge-danger { background: rgba(239, 68, 68, 0.16); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.32); }
+    .badge-warning { background: rgba(245, 158, 11, 0.16); color: #d97706; border: 1px solid rgba(245, 158, 11, 0.32); }
+    .badge-info { background: rgba(56, 189, 248, 0.16); color: #0284c7; border: 1px solid rgba(56, 189, 248, 0.32); }
+
+    .bottom-nav { position: fixed; bottom: 0; width: 100%; max-width: 480px; background: var(--bg-nav); backdrop-filter: blur(20px); border-top: 1px solid var(--border-glass); display: grid; grid-template-columns: repeat(5, 1fr); padding: 8px 6px calc(8px + env(safe-area-inset-bottom)); z-index: 60; }
+    .nav-btn { background: transparent; border: none; color: var(--text-muted); display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; cursor: pointer; padding: 4px 0; position: relative; }
+    .nav-btn.active { color: var(--gold-400); }
+    .nav-btn.active::before { content: ""; position: absolute; top: -8px; width: 28px; height: 3px; border-radius: 999px; background: linear-gradient(90deg, var(--purple-500), var(--gold-400)); box-shadow: 0 0 12px var(--gold-400); }
+    .nav-btn svg { width: 21px; height: 21px; }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(3, 6, 14, 0.84); backdrop-filter: blur(8px); z-index: 900; display: flex; align-items: flex-end; justify-content: center; }
+    @media (min-width: 500px) { .modal-backdrop { align-items: center; padding: 16px; } }
+    .modal-box { width: 100%; max-width: 460px; max-height: 90vh; overflow-y: auto; background: var(--bg-modal); border: 1px solid var(--border-gold); border-radius: 24px 24px 0 0; padding: 20px; animation: fadeIn 0.22s ease-out; }
+    @media (min-width: 500px) { .modal-box { border-radius: 24px; } }
+    .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border-glass); }
+    .close-btn { width: 32px; height: 32px; border-radius: 50%; background: rgba(148, 163, 184, 0.16); border: none; color: var(--text-main); font-size: 18px; cursor: pointer; }
+
+    .text-gold { color: var(--gold-400); }
+    .text-success { color: var(--success); }
+    .text-danger { color: var(--danger); }
+    .text-muted { color: var(--text-muted); }
+    .fs-12 { font-size: 12px; }
+    .fs-13 { font-size: 13px; }
+    .mt-8 { margin-top: 8px; }
+    .mt-12 { margin-top: 12px; }
+    .mb-12 { margin-bottom: 12px; }
+  </style>
+</head>
+<body>
+
+  <div id="loading-overlay" class="hidden"><div class="spinner"></div><div class="fs-13 text-gold" id="loading-text">Connecting Firebase...</div></div>
+  <div id="toast-container"></div>
+
+  <div class="app-container">
+    <div class="ambient-lights"><div class="light-orb orb-purple"></div><div class="light-orb orb-gold"></div><div class="light-orb orb-cyan"></div></div>
+
+    <section id="maintenance-screen" class="hidden" style="min-height:100vh; padding:28px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;">
+      <div style="font-size:52px; margin-bottom:14px;">🛠️</div>
+      <h2 style="font-size:22px; font-weight:800; color:var(--gold-400);">AZ STORE Maintenance</h2>
+      <p class="fs-13 text-muted mt-12" id="maintenance-msg">Admin is currently updating apps & rewards.</p>
+    </section>
+
+    <!-- ==================== ROMANTIC MOONLIGHT AUTH ==================== -->
+    <section id="auth-screen" class="auth-wrapper">
+      <div class="romantic-stage">
+        <div class="aurora-veil"></div>
+        <span class="stage-badge-top">✨ AZ STORE • Moonlight Edition</span>
+        <svg class="romantic-svg" viewBox="0 0 400 245" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fffbeb" stop-opacity="0.98"/><stop offset="42%" stop-color="#fde68a" stop-opacity="0.38"/><stop offset="100%" stop-color="#7c3aed" stop-opacity="0"/></radialGradient>
+            <linearGradient id="moonDisc" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ffffff"/><stop offset="55%" stop-color="#fde68a"/><stop offset="100%" stop-color="#f59e0b"/></linearGradient>
+            <linearGradient id="hillGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1e1b4b"/><stop offset="100%" stop-color="#050814"/></linearGradient>
+          </defs>
+          <circle class="star" cx="38" cy="38" r="1.6" fill="#fef3c7"/><circle class="star s2" cx="84" cy="24" r="1.2" fill="#e2e8f0"/><circle class="star s3" cx="128" cy="56" r="1.9" fill="#fde68a"/><circle class="star" cx="176" cy="26" r="1.3" fill="#fff"/><circle class="star s2" cx="222" cy="48" r="1.6" fill="#ddd6fe"/><circle class="star s3" cx="62" cy="86" r="1.2" fill="#fde68a"/><circle class="star" cx="255" cy="22" r="1.5" fill="#fff"/><circle class="star s2" cx="372" cy="92" r="1.4" fill="#fde68a"/>
+          <line class="shooting-star" x1="255" y1="22" x2="195" y2="48" stroke="#fde68a" stroke-width="2" stroke-linecap="round"/>
+          <line class="shooting-star ss2" x1="145" y1="18" x2="96" y2="38" stroke="#ddd6fe" stroke-width="1.5" stroke-linecap="round"/>
+          <circle class="moon-aura" cx="318" cy="60" r="64" fill="url(#moonGlow)"/><circle cx="318" cy="60" r="26" fill="url(#moonDisc)"/>
+          <path d="M0 166 Q72 135 144 158 T285 148 T400 160 L400 245 L0 245 Z" fill="#131033" opacity="0.9"/>
+          <rect x="0" y="166" width="400" height="44" fill="#0d0b26" opacity="0.72"/>
+          <ellipse cx="318" cy="172" rx="26" ry="2.6" fill="#fde68a" opacity="0.5"/><ellipse cx="318" cy="179" rx="17" ry="2" fill="#fde68a" opacity="0.34"/>
+          <path d="M0 186 Q142 158 274 192 T400 184 L400 245 L0 245 Z" fill="url(#hillGrad)"/>
+          <path d="M0 212 Q185 184 400 215 L400 245 L0 245 Z" fill="#050814"/>
+          <g class="couple-group">
+            <ellipse cx="168" cy="174" rx="52" ry="42" fill="rgba(251, 191, 36, 0.13)"/>
+            <g fill="#060916"><path d="M135 218 L140 164 Q145 154 157 155 L167 162 L164 218 Z"/><path d="M153 165 Q174 171 186 177 Q188 181 182 183 Q167 179 151 172 Z" fill="#0b1024"/><g class="boy-head-kiss"><circle cx="152" cy="142" r="12.5" fill="#060916"/><path d="M160 132 A11.5 11.5 0 0 1 164 147" fill="none" stroke="rgba(253,230,138,0.5)" stroke-width="1.4"/></g></g>
+            <g fill="#070b1b"><path d="M166 218 L169 168 Q173 159 183 161 Q192 167 194 218 Z"/><path d="M170 172 Q158 173 152 167 Q151 164 155 163 Q164 167 172 168 Z"/><g class="girl-head-lean"><circle cx="181" cy="150" r="10.8" fill="#070b1b"/><path class="girl-hair-breeze" d="M175 142 Q189 138 195 153 Q199 167 191 184 Q184 173 183 158 Z" fill="#070b1b"/><path d="M173 144 A10.2 10.2 0 0 1 185 140" fill="none" stroke="rgba(253,230,138,0.55)" stroke-width="1.3"/></g></g>
+            <g class="kiss-sparkle"><circle cx="170" cy="140" r="11" fill="rgba(251, 191, 36, 0.36)"/><path d="M170 144 C170 144 163 139.5 163 135.5 C163 133 165 131.8 167 131.8 C168.4 131.8 169.5 132.7 170 133.5 C170.5 132.7 171.6 131.8 173 131.8 C175 131.8 177 133 177 135.5 C177 139.5 170 144 170 144 Z" fill="#fde68a"/></g>
+            <path class="rise-heart" d="M168 128 C168 128 164 125 164 122.5 C164 121 165.2 120 166.5 120 C167.3 120 167.8 120.6 168 121 C168.2 120.6 168.7 120 169.5 120 C170.8 120 172 121 172 122.5 C172 125 168 128 168 128 Z" fill="#f9a8d4"/>
+            <path class="rise-heart h2" d="M178 126 C178 126 175 123.8 175 122 C175 120.8 176 120 177 120 C177.5 120 177.9 120.4 178 120.8 C178.1 120.4 178.5 120 179 120 C180 120 181 120.8 181 122 C181 123.8 178 126 178 126 Z" fill="#fde68a"/>
+          </g>
+          <circle class="firefly" cx="98" cy="166" r="2.2" fill="#fde68a"/><circle class="firefly f2" cx="224" cy="152" r="2" fill="#fbbf24"/><circle class="firefly f3" cx="262" cy="182" r="2.4" fill="#fde68a"/>
+        </svg>
+      </div>
+
+      <div class="auth-card-border">
+        <div class="auth-card">
+          <div style="text-align:center; margin-bottom:14px;">
+            <h1 id="auth-app-title" style="font-size:24px; font-weight:800; background:linear-gradient(90deg,#fff 0%,#fde68a 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">AZ STORE</h1>
+            <p class="fs-12 mt-8" id="firebase-status-pill" style="color:#94a3b8;">Connecting...</p>
+          </div>
+          <button type="button" class="btn btn-google btn-block" onclick="Actions.loginWithGoogle()">
+            <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/><path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.6-.4-2.5s.2-1.7.4-2.5L1.6 7C.6 9 0 11.2 0 13.5s.6 4.5 1.6 6.5l3.7-2.9z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.9C3.5 21.4 7.4 24 12 24z"/></svg>
+            Continue directly with Gmail
+          </button>
+          <div class="divider-or">OR LOGIN / REGISTER WITH EMAIL</div>
+          <div class="tab-switch">
+            <button id="tab-login-btn" class="active" onclick="UI.switchAuthTab('login')">Login</button>
+            <button id="tab-register-btn" onclick="UI.switchAuthTab('register')">Create Account</button>
+          </div>
+          <form id="login-form" onsubmit="Actions.handleEmailLogin(event)">
+            <div class="form-group"><label class="form-label">Gmail / Email Address</label><input type="email" id="login-email" class="form-control" placeholder="you@gmail.com" required /></div>
+            <div class="form-group"><label class="form-label">Password</label><input type="password" id="login-password" class="form-control" placeholder="Enter password" required /></div>
+            <div style="display:flex; justify-content:flex-end; margin-bottom:12px;"><button type="button" class="btn btn-sm btn-outline" style="color:#cbd5e1;" onclick="UI.openForgotModal()">Forgot Password?</button></div>
+            <button type="submit" class="btn btn-gold btn-block">Login Now</button>
+          </form>
+          <form id="register-form" class="hidden" onsubmit="Actions.handleRegister(event)">
+            <div class="form-group"><label class="form-label">Full Name</label><input type="text" id="reg-name" class="form-control" placeholder="Your Full Name" required /></div>
+            <div class="form-group"><label class="form-label">Mobile / WhatsApp Number</label><input type="tel" id="reg-mobile" class="form-control" placeholder="017XXXXXXXX" required /></div>
+            <div class="form-group"><label class="form-label">Gmail / Email Address</label><input type="email" id="reg-email" class="form-control" placeholder="you@gmail.com" required /></div>
+            <div class="form-group"><label class="form-label">Password</label><input type="password" id="reg-password" class="form-control" placeholder="Min 6 characters" minlength="6" required /></div>
+            <div class="form-group"><label class="form-label">Referral Code (Optional)</label><input type="text" id="reg-ref" class="form-control" placeholder="e.g. AZ1234" /></div>
+            <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MAIN USER APP SHELL ==================== -->
+    <section id="app-shell" class="hidden" style="display:flex; flex-direction:column; min-height:100vh;">
+
+      <div class="sticky-top-wrap">
+        <div class="live-notice-strip" id="live-notice-strip">
+          <div class="marquee-track" id="live-notice-text">🔥 Welcome to AZ STORE!</div>
+        </div>
+
+        <header class="editorial-header">
+          <div class="header-left-tools">
+            <button class="icon-btn" onclick="UI.toggleSearchDrawer()" title="Search">🔍</button>
+            <button class="icon-btn" id="theme-toggle-btn" onclick="UI.toggleTheme()" title="Theme">🌙</button>
+            <button class="icon-btn" id="lang-toggle-btn" onclick="UI.toggleLang()" title="Language">EN</button>
+          </div>
+          <div class="header-center-brand" onclick="UI.navigate('home')">
+            <div class="brand-emblem">AZ</div>
+            <div class="brand-wordmark" id="header-brand-name">AZ STORE</div>
+          </div>
+          <div class="header-right-tools">
+            <button class="icon-btn" onclick="UI.openCartModal()" title="Cart">🛒<span class="notif-dot hidden" id="cart-badge">0</span></button>
+            <button class="icon-btn" onclick="UI.openSupportCenterModal()" title="Support">💬<span class="notif-dot hidden" id="support-badge">!</span></button>
+            <button class="icon-btn" onclick="UI.openNotificationsModal()" title="Notifications">🔔<span class="notif-dot hidden" id="notif-badge">0</span></button>
+          </div>
+        </header>
+
+        <div id="search-drawer" class="search-drawer hidden">
+          <input type="text" id="store-search-input" class="form-control" placeholder="Search apps..." oninput="UI.handleSearch(this.value)" style="padding:8px 11px; font-size:13px;" />
+          <select id="store-sort-select" class="form-control" style="width:110px; padding:8px; font-size:12px;" onchange="UI.renderStore()">
+            <option value="featured">Featured</option>
+            <option value="low">Price ↑</option>
+            <option value="high">Price ↓</option>
+            <option value="rating">Top ★</option>
+          </select>
+          <button class="btn btn-sm btn-outline" onclick="UI.clearSearch()">✕</button>
+        </div>
+      </div>
+
+      <main class="main-content" id="main-content">
+
+        <!-- 1. PREMIUM HOME DASHBOARD + CLEAN FULL-LOGO STOREFRONT -->
+        <div id="view-home" class="view-section fade-in">
+
+          <div id="update-alert-banner" class="hidden card" style="background:rgba(56,189,248,0.14); border-color:rgba(56,189,248,0.4); padding:10px 12px; margin-bottom:10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <div class="fs-12" id="update-alert-text" style="color:var(--info); font-weight:700;">🚀 App Update Available!</div>
+              <button class="btn btn-sm btn-outline" onclick="UI.dismissUpdateAlert()">OK</button>
+            </div>
+          </div>
+
+          <div class="dash-welcome">
+            <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+              <div class="user-mini-avatar" id="home-avatar">AZ</div>
+              <div style="min-width:0;">
+                <div class="fs-12 text-muted"><span data-i18n="welcome">Welcome</span>, <span class="badge badge-gold" id="home-vip-pill">🥉 Bronze</span></div>
+                <div style="font-size:16px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="home-user-name">User</div>
+              </div>
+            </div>
+            <button class="btn btn-sm btn-outline" onclick="UI.navigate('earn')">🔥 <span id="home-streak-pill">0d Streak</span></button>
+          </div>
+
+          <div class="wallet-hero">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="fs-12" style="color:#cbd5e1; font-weight:600;">AVAILABLE BALANCE</span>
+              <span class="badge badge-gold" id="home-rate-pill">1 PT = ৳30</span>
+            </div>
+            <div class="wallet-points-main mt-8" id="home-avail-pts">0 PTS</div>
+            <div class="fs-12 text-gold mt-8" id="home-avail-bdt">Cash Value: ৳0 BDT</div>
+          </div>
+
+          <div class="stats-grid-3">
+            <div class="stat-card"><div class="stat-label" data-i18n="todayEarn">Today</div><div class="stat-value text-gold" id="home-today-pts">0 PTS</div></div>
+            <div class="stat-card"><div class="stat-label" data-i18n="lifeEarn">Lifetime</div><div class="stat-value text-success" id="home-life-pts">0 PTS</div></div>
+            <div class="stat-card"><div class="stat-label" data-i18n="qualRefs">Qualified Refs</div><div class="stat-value" style="color:#a78bfa;" id="home-qual-refs">0</div></div>
+          </div>
+
+          <div class="quick-feature-row">
+            <button class="qf-btn" onclick="UI.navigate('earn')"><span>🎬</span><span data-i18n="tasksBtn">Tasks</span></button>
+            <button class="qf-btn" onclick="UI.openReferralDashboardModal()"><span>🤝</span><span data-i18n="refBtn">Referrals</span></button>
+            <button class="qf-btn" onclick="UI.openVipModal()"><span>👑</span><span data-i18n="vipBtn">VIP Plan</span></button>
+            <button class="qf-btn" onclick="UI.openLeaderboardModal()"><span>🏆</span><span data-i18n="rankBtn">Ranking</span></button>
+          </div>
+
+          <div class="tg-banner">
+            <div style="display:flex; align-items:center; gap:9px; min-width:0;">
+              <span style="font-size:19px;">✈️</span>
+              <div style="min-width:0;">
+                <div class="fs-12" style="font-weight:800;" data-i18n="tgTitle">Official Telegram Channel</div>
+                <div class="fs-12 text-muted" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" data-i18n="tgSub">New Apps, Coupons & Announcements</div>
+              </div>
+            </div>
+            <button class="btn btn-sm btn-telegram" onclick="Actions.openTelegramChannel()" data-i18n="joinBtn">Join</button>
+          </div>
+
+          <div class="section-title">
+            <span data-i18n="storeTitle">AZ STORE Marketplace</span>
+            <button class="btn btn-sm btn-outline" onclick="UI.openWishlistModal()">❤️ Wishlist</button>
+          </div>
+
+          <div class="filter-scroll">
+            <button class="pill-btn active" onclick="UI.filterStore('all', this)">All Apps</button>
+            <button class="pill-btn" onclick="UI.filterStore('featured', this)">⭐ Featured</button>
+            <button class="pill-btn" onclick="UI.filterStore('vip', this)">👑 VIP Apps</button>
+            <button class="pill-btn" onclick="UI.filterStore('Android App', this)">Android</button>
+            <button class="pill-btn" onclick="UI.filterStore('E-Commerce', this)">E-Commerce</button>
+            <button class="pill-btn" onclick="UI.filterStore('Gaming', this)">Gaming</button>
+            <button class="pill-btn" onclick="UI.filterStore('Digital Tool', this)">Tools</button>
+          </div>
+
+          <div class="product-grid" id="store-grid"></div>
+
+          <div class="card mt-12">
+            <div class="section-title"><span>Recent Transactions</span><button class="btn btn-sm btn-outline" onclick="UI.navigate('wallet')">Wallet →</button></div>
+            <div id="home-recent-tx"></div>
+          </div>
+        </div>
+
+        <!-- 2. EARNING TASK CENTER -->
+        <div id="view-earn" class="view-section hidden fade-in">
+          <div class="section-title">
+            <span data-i18n="earnHeader">Earning Task Center</span>
+            <span class="badge badge-gold" id="earn-progress-badge">0 / 0</span>
+          </div>
+
+          <div class="card">
+            <div class="section-title" style="margin-bottom:4px;">
+              <span>🔥 7-Day Active Streak (Dhaka)</span>
+              <span class="badge badge-purple" id="streak-badge">Streak: 0d</span>
+            </div>
+            <div class="fs-12 text-muted" id="streak-status-msg">Complete 1 eligible task today to advance your streak!</div>
+            <div class="level-bar-bg"><div class="level-bar-fill" id="streak-progress-bar" style="width:0%;"></div></div>
+            <div class="streak-grid" id="streak-grid"></div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px;">
+              <span class="fs-12 text-muted">Longest: <strong id="streak-longest">0d</strong> • Next Reward: <strong class="text-gold" id="streak-next-reward">+15 PTS</strong></span>
+              <button class="btn btn-sm btn-outline" onclick="UI.openStreakHistoryModal()">History</button>
+            </div>
+          </div>
+
+          <div class="card" style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+            <div>
+              <div style="font-size:14.5px; font-weight:800;">🎡 Daily Spin & Win</div>
+              <div class="fs-12 text-muted">Win 1–10 PTS once every Dhaka day!</div>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="UI.openSpinModal()">Spin Now</button>
+          </div>
+
+          <div class="filter-scroll">
+            <button class="pill-btn active" onclick="UI.filterTasks('all', this)">All Tasks</button>
+            <button class="pill-btn" onclick="UI.filterTasks('ads', this)">Ads</button>
+            <button class="pill-btn" onclick="UI.filterTasks('daily', this)">Daily</button>
+            <button class="pill-btn" onclick="UI.filterTasks('quiz', this)">Quiz</button>
+            <button class="pill-btn" onclick="UI.filterTasks('offers', this)">Special & Social</button>
+          </div>
+
+          <div id="tasks-list"></div>
+        </div>
+
+        <!-- 3. ORDERS & MY DOWNLOADS -->
+        <div id="view-orders" class="view-section hidden fade-in">
+          <div class="section-title">
+            <span data-i18n="ordersHeader">Orders & My Downloads</span>
+            <button class="btn btn-sm btn-gold" onclick="UI.openMyDownloadsModal()">⬇ My Downloads</button>
+          </div>
+          <div class="whatsapp-notice-box">
+            <strong>WhatsApp Delivery (5–6 Minutes):</strong> Track your order through all 4 steps below. Verified orders appear in <strong>My Downloads</strong> too!
+          </div>
+          <div id="orders-history-list"></div>
+        </div>
+
+        <!-- 4. PREMIUM WALLET -->
+        <div id="view-wallet" class="view-section hidden fade-in">
+          <div class="section-title">
+            <span data-i18n="walletHeader">Premium Wallet</span>
+            <span class="badge badge-gold" id="wallet-rate-badge">1 PT = ৳30</span>
+          </div>
+
+          <div class="wallet-hero">
+            <div class="fs-12" style="color:#cbd5e1; font-weight:600;">AVAILABLE WITHDRAWABLE BALANCE</div>
+            <div class="wallet-points-main mt-8" id="wallet-avail-pts">0 PTS</div>
+            <div class="fs-13 text-gold mt-8" id="wallet-avail-bdt">Cash Value: ৳0 BDT</div>
+            <div style="display:flex; justify-content:space-between; margin-top:12px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.12);">
+              <span class="fs-12" style="color:#cbd5e1;">Pending: <strong class="text-gold" id="wallet-locked-pts">0 PTS</strong></span>
+              <span class="fs-12" style="color:#cbd5e1;">Lifetime: <strong class="text-success" id="wallet-life-pts">0 PTS</strong></span>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-card"><div class="stat-label">Task Earnings</div><div class="stat-value text-gold" id="w-task-earn">0 PTS</div></div>
+            <div class="stat-card"><div class="stat-label">Referral Earnings</div><div class="stat-value text-success" id="w-ref-earn">0 PTS</div></div>
+            <div class="stat-card"><div class="stat-label">Streak Rewards</div><div class="stat-value" style="color:#a78bfa;" id="w-streak-earn">0 PTS</div></div>
+            <div class="stat-card"><div class="stat-label">Affiliate Earnings</div><div class="stat-value" style="color:#38bdf8;" id="w-aff-earn">0 PTS</div></div>
+          </div>
+
+          <div class="card">
+            <div class="section-title"><span>Request Withdrawal</span><span class="badge badge-purple" id="wallet-min-wd">Min: 5 PTS</span></div>
+            <form onsubmit="Actions.handleWithdrawal(event)">
+              <div class="form-group"><label class="form-label">User Name</label><input type="text" id="wd-name" class="form-control" required /></div>
+              <div class="form-group"><label class="form-label">Payment Method</label><select id="wd-method" class="form-control" required></select></div>
+              <div class="form-group"><label class="form-label">Mobile Number</label><input type="tel" id="wd-mobile" class="form-control" placeholder="017XXXXXXXX" required /></div>
+              <div class="form-group">
+                <label class="form-label">Points to Withdraw</label>
+                <input type="number" id="wd-points" class="form-control" min="1" oninput="UI.updateWithdrawEstimate()" required />
+                <div class="fs-12 text-gold mt-8" id="wd-bdt-estimate">Estimated Payout: ৳0</div>
+              </div>
+              <button type="submit" class="btn btn-gold btn-block">Submit Withdrawal Request</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="section-title"><span>Smart Referral Dashboard</span><button class="btn btn-sm btn-gold" onclick="UI.openReferralDashboardModal()">Open Full</button></div>
+            <div style="display:flex; gap:8px;">
+              <input type="text" id="wallet-ref-code" class="form-control" readonly style="font-weight:700; color:var(--gold-400);" />
+              <button class="btn btn-primary" onclick="Actions.copyReferralLink()">Copy</button>
+              <button class="btn btn-outline" onclick="Actions.shareReferralLink()">Share</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-title"><span>Transaction & Withdrawal Ledger</span></div>
+            <div class="filter-scroll">
+              <button class="pill-btn active" onclick="UI.filterWalletHistory('all', this)">All</button>
+              <button class="pill-btn" onclick="UI.filterWalletHistory('earned', this)">Tasks</button>
+              <button class="pill-btn" onclick="UI.filterWalletHistory('referral', this)">Referrals</button>
+              <button class="pill-btn" onclick="UI.filterWalletHistory('streak', this)">Streaks</button>
+              <button class="pill-btn" onclick="UI.filterWalletHistory('withdrawal', this)">Withdrawals</button>
+            </div>
+            <div id="wallet-history-list"></div>
+          </div>
+        </div>
+
+        <!-- 5. PROFILE -->
+        <div id="view-profile" class="view-section hidden fade-in">
+          <div class="card" style="text-align:center; padding:20px 15px;">
+            <div id="prof-avatar-wrap" style="width:72px; height:72px; margin:0 auto 10px; border-radius:20px; background:linear-gradient(135deg,#7c3aed,#f59e0b); display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:900; overflow:hidden; color:#fff;">AZ</div>
+            <div style="display:flex; justify-content:center; align-items:center; gap:6px;">
+              <h2 style="font-size:19px; font-weight:800;" id="prof-name">User</h2>
+              <span style="background:#38bdf8; color:#fff; width:18px; height:18px; border-radius:50%; font-size:11px; display:inline-flex; align-items:center; justify-content:center;">✓</span>
+            </div>
+            <div class="fs-12 text-muted mt-8" id="prof-email">user@gmail.com</div>
+            <div class="mt-8" style="display:flex; justify-content:center; gap:6px; flex-wrap:wrap;">
+              <span class="badge badge-purple" id="prof-uid">ID: AZ-000000</span>
+              <span class="badge badge-gold" id="prof-vip-badge">🥉 Bronze</span>
+              <span class="badge badge-success" id="prof-status">Active</span>
+            </div>
+            <div style="margin-top:12px;">
+              <div class="fs-12 text-muted" id="prof-level-progress-text">Next Level Progress</div>
+              <div class="level-bar-bg"><div class="level-bar-fill" id="prof-level-bar" style="width:20%;"></div></div>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-card"><div class="stat-label">Total Purchases</div><div class="stat-value text-gold" id="dash-total-purchases">0 Apps</div></div>
+            <div class="stat-card"><div class="stat-label">Completed Tasks</div><div class="stat-value text-success" id="dash-total-tasks">0</div></div>
+            <div class="stat-card"><div class="stat-label">Qualified Referrals</div><div class="stat-value" style="color:#a78bfa;" id="dash-qual-refs">0</div></div>
+            <div class="stat-card"><div class="stat-label">Joined Date</div><div class="stat-value fs-13" id="prof-joined">-</div></div>
+          </div>
+
+          <div class="card">
+            <button class="btn btn-gold btn-block mb-12" onclick="UI.openVipModal()">👑 VIP Membership & Benefits</button>
+            <button class="btn btn-primary btn-block mb-12" onclick="UI.openReferralDashboardModal()">🤝 Smart Referral Dashboard (7d Progress)</button>
+            <button class="btn btn-outline btn-block mb-12" onclick="UI.openLeaderboardModal()">🏆 Leaderboard & Achievements</button>
+            <button class="btn btn-outline btn-block mb-12" onclick="UI.openSupportCenterModal()">💬 Support Center & FAQ</button>
+            <button class="btn btn-outline btn-block mb-12" onclick="UI.openSecurityCenterModal()">🛡️ Security Center & Login Devices</button>
+            <button class="btn btn-outline btn-block mb-12" onclick="UI.openEditProfileModal()">Edit Profile & Phone</button>
+            <button class="btn btn-danger btn-block" onclick="Actions.handleLogout()">Logout</button>
+          </div>
+        </div>
+      </main>
+
+      <nav class="bottom-nav">
+        <button class="nav-btn active" data-nav="home" onclick="UI.navigate('home')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span data-i18n="navHome">Home</span>
+        </button>
+        <button class="nav-btn" data-nav="earn" onclick="UI.navigate('earn')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+          <span data-i18n="navEarn">Earn</span>
+        </button>
+        <button class="nav-btn" data-nav="orders" onclick="UI.navigate('orders')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          <span data-i18n="navOrders">Orders</span>
+        </button>
+        <button class="nav-btn" data-nav="wallet" onclick="UI.navigate('wallet')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          <span data-i18n="navWallet">Wallet</span>
+        </button>
+        <button class="nav-btn" data-nav="profile" onclick="UI.navigate('profile')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span data-i18n="navProfile">Profile</span>
+        </button>
+      </nav>
+    </section>
+  </div>
+
+  <div id="modal-backdrop" class="modal-backdrop hidden" onclick="UI.closeModalIfBackdrop(event)">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 style="font-size:16px; font-weight:800;" id="modal-title">Modal</h3>
+        <button class="close-btn" onclick="UI.closeModal()">&times;</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword,
+      createUserWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, addDoc, collection,
+      query, where, orderBy, onSnapshot, increment
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyD2OngMH6sruwX23TnmOQm_9ICsSV7GEs0",
+      authDomain: "project-6805e.firebaseapp.com",
+      databaseURL: "https://project-6805e-default-rtdb.firebaseio.com",
+      projectId: "project-6805e",
+      storageBucket: "project-6805e.firebasestorage.app",
+      messagingSenderId: "1030806970435",
+      appId: "1:1030806970435:android:78c5afd2966217811c74f6"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const googleProvider = new GoogleAuthProvider();
+    googleProvider.setCustomParameters({ prompt: "select_account" });
+
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    const escapeHtml = (s) => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    const safeUrl = (url) => (typeof url === "string" && /^https?:\/\//i.test(url)) ? url : "";
+    const safeImgSrc = (s) => (typeof s === "string" && (/^https?:\/\//i.test(s) || /^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(s))) ? s : "";
+
+    function getDhakaDateStr(date = new Date()) {
+      return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka", year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
+    }
+    function getDhakaDayDiff(prevStr, currStr) {
+      if (!prevStr || !currStr) return 999;
+      return Math.round((Date.parse(currStr + "T00:00:00Z") - Date.parse(prevStr + "T00:00:00Z")) / DAY_MS);
+    }
+    function getDhakaWeekKey(date = new Date()) {
+      const d = new Date(getDhakaDateStr(date) + "T00:00:00Z");
+      const day = d.getUTCDay() || 7; d.setUTCDate(d.getUTCDate() + 4 - day);
+      const y = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+      return `${d.getUTCFullYear()}-W${String(Math.ceil((((d - y) / DAY_MS) + 1) / 7)).padStart(2, "0")}`;
+    }
+    function getDhakaMonthKey(date = new Date()) { return getDhakaDateStr(date).slice(0, 7); }
+    const makeTxnCode = () => "TXN-" + Date.now().toString(36).toUpperCase().slice(-6);
+
+    const I18N = {
+      en: { welcome:"Welcome", todayEarn:"Today", lifeEarn:"Lifetime", qualRefs:"Qualified Refs", tasksBtn:"Tasks", refBtn:"Referrals", vipBtn:"VIP Plan", rankBtn:"Ranking", tgTitle:"Official Telegram Channel", tgSub:"New Apps, Coupons & Announcements", joinBtn:"Join", storeTitle:"AZ STORE Marketplace", earnHeader:"Earning Task Center", ordersHeader:"Orders & My Downloads", walletHeader:"Premium Wallet", navHome:"Home", navEarn:"Earn", navOrders:"Orders", navWallet:"Wallet", navProfile:"Profile" },
+      bn: { welcome:"স্বাগতম", todayEarn:"আজকের আয়", lifeEarn:"মোট আয়", qualRefs:"কোয়ালিফাইড রেফার", tasksBtn:"টাস্ক", refBtn:"রেফারেল", vipBtn:"VIP প্ল্যান", rankBtn:"র‍্যাংকিং", tgTitle:"অফিসিয়াল Telegram চ্যানেল", tgSub:"নতুন অ্যাপ, কুপন ও ঘোষণা", joinBtn:"জয়েন", storeTitle:"AZ STORE মার্কেটপ্লেস", earnHeader:"টাস্ক ও আর্নিং সেন্টার", ordersHeader:"অর্ডার ও ডাউনলোডস", walletHeader:"প্রিমিয়াম ওয়ালেট", navHome:"হোম", navEarn:"আয়", navOrders:"অর্ডার", navWallet:"ওয়ালেট", navProfile:"প্রোফাইল" }
+    };
+
+    const VIP_PLANS = {
+      Bronze: { discountPct: 0, priceBdt: 0, threshold: 0, badge: "🥉 Bronze", benefits: ["Standard Marketplace Access", "7-Day Active Streak Eligible", "Basic Support"] },
+      Silver: { discountPct: 5, priceBdt: 199, threshold: 50, badge: "🥈 Silver", benefits: ["5% Discount on All Apps", "Silver Profile Badge", "Priority Ticket Reply"] },
+      Gold: { discountPct: 10, priceBdt: 399, threshold: 150, badge: "🥇 Gold", benefits: ["10% Discount on All Apps", "Access Gold VIP Exclusive Apps", "2x Streak & Spin Eligibility"] },
+      Diamond: { discountPct: 20, priceBdt: 799, threshold: 400, badge: "💎 Diamond", benefits: ["20% Discount on All Apps", "All VIP Exclusive Apps", "Express WhatsApp Delivery"] }
+    };
+
+    const ACHIEVEMENTS_DEF = [
+      { id: "verified_member", icon: "✅", title: "Verified Member", desc: "Joined AZ STORE" },
+      { id: "first_task", icon: "⚡", title: "First Task", desc: "Completed 1st task" },
+      { id: "task_master", icon: "🏅", title: "Task Master", desc: "Completed 25+ tasks" },
+      { id: "streak_champion", icon: "🔥", title: "Streak Champion", desc: "Completed 7-day streak" },
+      { id: "ref_leader", icon: "🤝", title: "Referral Builder", desc: "1+ Qualified Referral" },
+      { id: "vip_shopper", icon: "🛍️", title: "Premium Buyer", desc: "Purchased an App" }
+    ];
+
+    const LOGO_PRESETS = {
+      rewards: `<svg viewBox="0 0 64 64"><defs><linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#7c3aed"/><stop offset="100%" stop-color="#f59e0b"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#lg1)"/><path d="M22 20h20v8c0 6-4.5 11-10 11s-10-5-10-11v-8z" fill="#fffbeb"/><path d="M27 39h10v6H27zM23 45h18v4H23z" fill="#fde68a"/><circle cx="32" cy="28" r="4" fill="#7c3aed"/></svg>`,
+      shop: `<svg viewBox="0 0 64 64"><defs><linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ea580c"/><stop offset="100%" stop-color="#f59e0b"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#lg2)"/><path d="M18 24h28l-3 24H21l-3-24z" fill="#fff"/><path d="M25 24v-4a7 7 0 0 1 14 0v4" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><circle cx="32" cy="36" r="4" fill="#ea580c"/></svg>`,
+      quiz: `<svg viewBox="0 0 64 64"><defs><linearGradient id="lg3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#6366f1"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#lg3)"/><polygon points="34,14 20,35 31,35 28,50 44,29 33,29" fill="#fde68a"/></svg>`,
+      vpn: `<svg viewBox="0 0 64 64"><defs><linearGradient id="lg4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#059669"/><stop offset="100%" stop-color="#0d9488"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#lg4)"/><path d="M32 14l16 6v12c0 10.5-6.8 19-16 22-9.2-3-16-11.5-16-22V20l16-6z" fill="#ecfdf5"/><rect x="27" y="29" width="10" height="9" rx="2" fill="#059669"/><path d="M29 29v-3a3 3 0 0 1 6 0v3" fill="none" stroke="#059669" stroke-width="2.2"/></svg>`
+    };
+
+    const SAMPLE_APPS = [
+      { id:"app_az_rewards", category:"Android App", name:"AZ PREMIUM REWARDS APP", tagline:"Complete Earning + Store + Firebase", badge:"FEATURED", featured:true, version:"v4.2", rating:"4.9", salesCount:185, directPriceBdt:1490, originalPriceBdt:2500, logoPreset:"rewards", logoUrl:"", bannerUrl:"", vipOnly:false, features:["Android WebView & Web Code","Firebase Auth + Live Sync","WhatsApp Delivery in 5–6 Minutes"], details:"International-grade Rewards & Digital App Store ready to launch.", active:true },
+      { id:"app_ecom_pro", category:"E-Commerce", name:"SMART SHOP E-COMMERCE APK", tagline:"Multi-vendor Store + Admin", badge:"HOT DEAL", featured:true, version:"v3.0", rating:"4.8", salesCount:112, directPriceBdt:1990, originalPriceBdt:3200, logoPreset:"shop", logoUrl:"", bannerUrl:"", vipOnly:false, features:["Cart, Wishlist & Order Tracking","bKash, Nagad & COD Ready"], details:"Launch your own e-commerce business with a modern mobile store interface.", active:true },
+      { id:"app_quiz_king", category:"Gaming", name:"LIVE QUIZ & TOURNAMENT APP", tagline:"Multiplayer Quiz + Coin Wallet", badge:"VIP ONLY", featured:false, version:"v2.5", rating:"4.9", salesCount:94, directPriceBdt:990, originalPriceBdt:1600, logoPreset:"quiz", logoUrl:"", bannerUrl:"", vipOnly:true, features:["Daily Live Quiz & Leaderboard","AdMob Integrated"], details:"VIP Exclusive engaging quiz & tournament Android application.", active:true },
+      { id:"app_shield_vpn", category:"Digital Tool", name:"TURBO SHIELD VPN PRO APK", tagline:"Ultra-Fast Proxy + VIP Plans", badge:"NEW", featured:false, version:"v1.8", rating:"4.7", salesCount:68, directPriceBdt:1250, originalPriceBdt:2000, logoPreset:"vpn", logoUrl:"", bannerUrl:"", vipOnly:false, features:["Free & VIP Server Switcher","Subscription Ready"], details:"High-speed Android VPN client template.", active:true }
+    ];
+
+    function generate50DefaultTasks() {
+      const list = [];
+      for (let i = 1; i <= 47; i++) {
+        list.push({ id:`ad_slot_${i}`, slot:i, type: i<=38?"ads":"daily", icon: i<=38?"🎬":"🌐", title: i<=38?`Sponsored Ad #${String(i).padStart(2,"0")}`:`Partner Website #${i}`, desc:`Visit partner link & earn instant reward`, points: i<=38?3:2, durationSec:5, dailyLimit:1, cooldownHours:24, countsForStreak:true, active:true, actionType: i<=38?"ad":"visit", adUrl:"" });
+      }
+      list.push({ id:"ad_slot_48", slot:48, type:"quiz", icon:"🧠", title:"Daily Tech Quiz #48", desc:"Answer correctly to earn bonus!", points:5, dailyLimit:1, cooldownHours:24, countsForStreak:true, active:true, actionType:"quiz", quizQuestion:"Which database powers AZ STORE real-time sync?", quizOptions:["MySQL Only","Firebase Firestore","Excel Sheet","None"], correctOptionIndex:1 });
+      list.push({ id:"ad_slot_49", slot:49, type:"offers", icon:"⭐", title:"Special Promo Task #49", desc:"Complete special community campaign", points:5, durationSec:4, dailyLimit:1, cooldownHours:168, countsForStreak:true, active:true, actionType:"special", adUrl:"" });
+      list.push({ id:"ad_slot_50", slot:50, type:"offers", icon:"🤝", title:"Invite Friends (7-Day Bonus)", desc:"Earn when friend completes 7 active days", points:10, dailyLimit:1, cooldownHours:0, countsForStreak:false, active:true, actionType:"referral" });
+      return list;
+    }
+
+    const State = {
+      userProfile: null,
+      lang: localStorage.getItem("az_lang") || "en",
+      theme: localStorage.getItem("az_theme") || "dark",
+      settings: {
+        appName:"AZ STORE", liveNotice:"🔥 Use Coupon AZ10 for 10% OFF! Complete 7 consecutive active days for +15 PTS!",
+        entryPopupEnabled:true, entryPopupTitle:"স্বাগতম AZ STORE-এ! ✨",
+        entryPopupMessage:"৭ দিন একটানা টাস্ক সম্পন্ন করলে পাবেন স্ট্রিক বোনাস ও রেফারেল কোয়ালিফিকেশন! অর্ডার করলে ৫–৬ মিনিটেই WhatsApp-এ ডেলিভারি।",
+        entryPopupBtnText:"Explore AZ STORE", telegramChannelUrl:"https://t.me/azrewards_official", telegramReminderSec:90,
+        maintenanceMode:false, maintenanceMessage:"We are updating our store.", adsCleared:false,
+        conversionRate:30, minWithdrawalPoints:5, lockDays:0, referralBonusPoints:10, referralRequiredDays:7, streak7DayBonus:15,
+        paymentMethods:["bKash","Nagad"],
+        paymentNumbers:{ bKash:"01700-000000 (Personal)", Nagad:"01800-000000 (Personal)" },
+        adminWhatsapp:"8801700000000", paymentInstructions:"Send Money করে TrxID ও আপনার সচল WhatsApp নাম্বার দিন।"
+      },
+      tasksFromDb: null, tasks: generate50DefaultTasks(), products: SAMPLE_APPS,
+      transactions: [], orders: [], referrals: [], tickets: [], notifications: [], reviews: [],
+      taskClaims: {}, streakHistory: [], unsubscribers: [],
+      entryPopupShown: false, telegramTimerId: null, appliedCoupon: null, spinDeg: 0, spinning: false
+    };
+
+    const UI = {
+      currentView: "home", earnFilter: "all", storeFilter: "all", walletFilter: "all", searchQuery: "", activeTicketId: null,
+
+      applyThemeAndLang() {
+        document.body.classList.toggle("light-mode", State.theme === "light");
+        document.getElementById("theme-toggle-btn").textContent = State.theme === "light" ? "☀️" : "🌙";
+        document.getElementById("lang-toggle-btn").textContent = State.lang === "bn" ? "বাং" : "EN";
+        const dict = I18N[State.lang] || I18N.en;
+        document.querySelectorAll("[data-i18n]").forEach(el => { if (dict[el.dataset.i18n]) el.textContent = dict[el.dataset.i18n]; });
+      },
+      toggleTheme() { State.theme = State.theme === "dark" ? "light" : "dark"; localStorage.setItem("az_theme", State.theme); this.applyThemeAndLang(); },
+      toggleLang() { State.lang = State.lang === "en" ? "bn" : "en"; localStorage.setItem("az_lang", State.lang); this.applyThemeAndLang(); },
+
+      showLoading(t="Please wait...") { document.getElementById("loading-text").textContent = t; document.getElementById("loading-overlay").classList.remove("hidden"); },
+      hideLoading() { document.getElementById("loading-overlay").classList.add("hidden"); },
+      toast(msg, type="info") {
+        const el = document.createElement("div"); el.className = `toast ${type}`;
+        el.innerHTML = `<span>${escapeHtml(msg)}</span><button style="background:none;border:none;color:#94a3b8;cursor:pointer;font-size:16px;" onclick="this.parentElement.remove()">&times;</button>`;
+        document.getElementById("toast-container").appendChild(el); setTimeout(() => el.remove(), 4200);
+      },
+
+      switchAuthTab(tab) {
+        const isLogin = tab === "login";
+        document.getElementById("tab-login-btn").classList.toggle("active", isLogin);
+        document.getElementById("tab-register-btn").classList.toggle("active", !isLogin);
+        document.getElementById("login-form").classList.toggle("hidden", !isLogin);
+        document.getElementById("register-form").classList.toggle("hidden", isLogin);
+      },
+      toggleSearchDrawer() { const d = document.getElementById("search-drawer"); d.classList.toggle("hidden"); if (!d.classList.contains("hidden")) document.getElementById("store-search-input").focus(); },
+      handleSearch(val) { this.searchQuery = val.trim().toLowerCase(); if (this.currentView !== "home") this.navigate("home"); else this.renderStore(); },
+      clearSearch() { this.searchQuery = ""; document.getElementById("store-search-input").value = ""; document.getElementById("search-drawer").classList.add("hidden"); this.renderStore(); },
+
+      navigate(view) {
+        this.currentView = view;
+        document.querySelectorAll(".view-section").forEach(v => v.classList.add("hidden"));
+        document.getElementById(`view-${view}`).classList.remove("hidden");
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.nav === view));
+        document.getElementById("main-content").scrollTop = 0;
+        this.renderAll();
+      },
+
+      computeBalances() {
+        const now = Date.now();
+        let unlocked = 0, pending = 0, spent = 0, today = 0, lifetime = 0, taskE = 0, refE = 0, streakE = 0, affE = 0;
+        const todayStart = new Date(); todayStart.setHours(0, 0, 0, 0);
+
+        State.transactions.forEach(t => {
+          const pts = Number(t.points || 0);
+          const matured = !t.unlocksAt || now >= t.unlocksAt;
+          const effStatus = (t.status === "Pending" && matured && (t.category === "earned" || t.category === "referral" || t.category === "streak")) ? "Unlocked" : t.status;
+          if (t.category === "earned" || t.category === "referral" || t.category === "streak" || t.category === "affiliate" || t.category === "admin_credit") {
+            lifetime += pts;
+            if (t.createdAt >= todayStart.getTime()) today += pts;
+            if (t.category === "referral") refE += pts;
+            else if (t.category === "streak") streakE += pts;
+            else if (t.category === "affiliate") affE += pts;
+            else taskE += pts;
+            if (effStatus === "Unlocked" || effStatus === "Completed" || effStatus === "Approved") unlocked += pts;
+            else if (effStatus === "Pending" || effStatus === "Pending Verification") pending += pts;
+          } else if (t.category === "store" || (t.category === "withdrawal" && t.status !== "Rejected")) {
+            spent += pts;
+          }
+        });
+        const adj = Number(State.userProfile?.adminBonusPoints || 0);
+        const available = Math.max(0, +(unlocked + adj - spent).toFixed(2));
+        return { available, pending: +pending.toFixed(2), today: +today.toFixed(2), lifetime: +(lifetime + Math.max(0, adj)).toFixed(2), taskE, refE, streakE, affE };
+      },
+
+      computeEffectiveStreak(u) {
+        const today = getDhakaDateStr(), last = u.lastActiveDhakaDate || null;
+        if (!last) return { current: 0, doneToday: false };
+        const diff = getDhakaDayDiff(last, today);
+        if (diff === 0) return { current: Number(u.currentStreak || 0), doneToday: true };
+        if (diff === 1) return { current: Number(u.currentStreak || 0), doneToday: false };
+        return { current: 0, doneToday: false };
+      },
+
+      renderAll() {
+        this.applyThemeAndLang();
+        const s = State.settings;
+        document.getElementById("auth-app-title").textContent = s.appName || "AZ STORE";
+        if (s.maintenanceMode) {
+          document.getElementById("auth-screen").classList.add("hidden");
+          document.getElementById("app-shell").classList.add("hidden");
+          document.getElementById("maintenance-screen").classList.remove("hidden");
+          document.getElementById("maintenance-msg").textContent = s.maintenanceMessage || "Under maintenance.";
+          return;
+        }
+        document.getElementById("maintenance-screen").classList.add("hidden");
+
+        const u = State.userProfile;
+        if (!u) { document.getElementById("auth-screen").classList.remove("hidden"); document.getElementById("app-shell").classList.add("hidden"); return; }
+        document.getElementById("auth-screen").classList.add("hidden");
+        document.getElementById("app-shell").classList.remove("hidden");
+
+        const bal = this.computeBalances(), rate = Number(s.conversionRate || 30), streakInfo = this.computeEffectiveStreak(u);
+        const vipTier = (u.vipTier && u.vipTier !== "Free") ? u.vipTier : "Bronze", vipInfo = VIP_PLANS[vipTier] || VIP_PLANS.Bronze;
+        const qualRefs = State.referrals.filter(r => r.status === "Qualified").length;
+
+        document.getElementById("header-brand-name").textContent = s.appName || "AZ STORE";
+        document.getElementById("live-notice-text").textContent = s.liveNotice || "Welcome to AZ STORE!";
+        document.getElementById("live-notice-strip").classList.toggle("hidden", !s.liveNotice);
+
+        document.getElementById("home-user-name").textContent = u.name;
+        document.getElementById("home-vip-pill").textContent = vipInfo.badge;
+        document.getElementById("home-streak-pill").textContent = `${streakInfo.current}d Streak`;
+        document.getElementById("home-rate-pill").textContent = `1 PT = ৳${rate}`;
+        document.getElementById("home-avail-pts").textContent = `${bal.available} PTS`;
+        document.getElementById("home-avail-bdt").textContent = `Cash Value: ৳${(bal.available * rate).toLocaleString()} BDT`;
+        document.getElementById("home-today-pts").textContent = `${bal.today} PTS`;
+        document.getElementById("home-life-pts").textContent = `${bal.lifetime} PTS`;
+        document.getElementById("home-qual-refs").textContent = qualRefs;
+
+        const photo = safeImgSrc(u.photoURL), homeAv = document.getElementById("home-avatar"), profAv = document.getElementById("prof-avatar-wrap");
+        if (photo) {
+          homeAv.innerHTML = `<img src="${escapeHtml(photo)}" alt=""/>`;
+          profAv.innerHTML = `<img src="${escapeHtml(photo)}" style="width:100%;height:100%;object-fit:cover;" alt=""/>`;
+        } else {
+          const ini = (u.name || "AZ").slice(0, 2).toUpperCase();
+          homeAv.textContent = ini; profAv.textContent = ini;
+        }
+
+        document.getElementById("home-recent-tx").innerHTML = State.transactions.length
+          ? State.transactions.slice(0, 3).map(t => this.txRowHTML(t)).join("")
+          : `<div class="fs-13 text-muted">No recent transactions yet.</div>`;
+
+        this.checkWishlistUpdates(u);
+        this.renderStore();
+        this.renderStreakUI(u, streakInfo);
+        this.renderTasks();
+        this.renderOrdersTab();
+        this.renderWallet(u, bal, rate);
+        this.renderProfile(u, bal, qualRefs, vipInfo);
+
+        const cartLen = (u.cart || []).length;
+        document.getElementById("cart-badge").textContent = cartLen;
+        document.getElementById("cart-badge").classList.toggle("hidden", cartLen === 0);
+
+        const unread = State.notifications.filter(n => !n.read).length;
+        document.getElementById("notif-badge").textContent = unread;
+        document.getElementById("notif-badge").classList.toggle("hidden", unread === 0);
+
+        const repliedTickets = State.tickets.filter(t => t.status === "Replied").length;
+        document.getElementById("support-badge").classList.toggle("hidden", repliedTickets === 0);
+
+        if (!State.entryPopupShown && s.entryPopupEnabled && s.entryPopupMessage) {
+          State.entryPopupShown = true;
+          setTimeout(() => this.openEntryPopupNotice(), 450);
+        }
+        if (this.activeTicketId && !document.getElementById("modal-backdrop").classList.contains("hidden")) {
+          const t = State.tickets.find(x => x.id === this.activeTicketId);
+          if (t && document.getElementById("ticket-chat-thread")) document.getElementById("ticket-chat-thread").innerHTML = this.renderTicketMessagesHTML(t);
+        }
+      },
+
+      renderStreakUI(u, streakInfo) {
+        const dayInCycle = streakInfo.current === 0 ? 0 : ((streakInfo.current - 1) % 7) + 1;
+        const pct = Math.round((dayInCycle / 7) * 100), bonus = Number(State.settings.streak7DayBonus ?? 15);
+        document.getElementById("streak-badge").textContent = `Streak: ${streakInfo.current}d`;
+        document.getElementById("streak-progress-bar").style.width = `${pct}%`;
+        document.getElementById("streak-longest").textContent = `${u.longestStreak || streakInfo.current}d`;
+        document.getElementById("streak-next-reward").textContent = `+${bonus} PTS (Day 7)`;
+        document.getElementById("streak-status-msg").innerHTML = streakInfo.doneToday
+          ? `<span class="text-success">✓ Today's eligible task completed! (${7 - dayInCycle} days remaining in cycle)</span>`
+          : `Complete at least <strong>1 eligible task today</strong> (Asia/Dhaka) to reach Day ${dayInCycle + 1}!`;
+
+        document.getElementById("streak-grid").innerHTML = [1,2,3,4,5,6,7].map(d => {
+          const done = d <= dayInCycle, isTarget = !streakInfo.doneToday && d === dayInCycle + 1;
+          return `<div class="streak-day ${done ? 'claimed' : isTarget ? 'today' : ''}">${done ? '✓' : `D${d}`}<br/>${d === 7 ? `+${bonus}` : 'Active'}</div>`;
+        }).join("");
+      },
+
+      renderProfile(u, bal, qualRefs, vipInfo) {
+        const nextTier = bal.lifetime >= 400 ? { name: "Max", pct: 100, need: 0 }
+          : bal.lifetime >= 150 ? { name: "Diamond", pct: Math.round((bal.lifetime/400)*100), need: 400 - bal.lifetime }
+          : bal.lifetime >= 50 ? { name: "Gold", pct: Math.round((bal.lifetime/150)*100), need: 150 - bal.lifetime }
+          : { name: "Silver", pct: Math.max(10, Math.round((bal.lifetime/50)*100)), need: 50 - bal.lifetime };
+
+        document.getElementById("prof-name").textContent = u.name;
+        document.getElementById("prof-email").textContent = u.email;
+        document.getElementById("prof-uid").textContent = `ID: ${u.uniqueId}`;
+        document.getElementById("prof-vip-badge").textContent = vipInfo.badge;
+        document.getElementById("prof-status").textContent = u.status || "Active";
+        document.getElementById("prof-level-progress-text").textContent = nextTier.need > 0 ? `${Math.ceil(nextTier.need)} PTS to ${nextTier.name}` : "Diamond Tier Reached!";
+        document.getElementById("prof-level-bar").style.width = `${nextTier.pct}%`;
+
+        document.getElementById("dash-total-purchases").textContent = `${State.orders.length} Apps`;
+        document.getElementById("dash-total-tasks").textContent = Object.keys(State.taskClaims).length;
+        document.getElementById("dash-qual-refs").textContent = qualRefs;
+        document.getElementById("prof-joined").textContent = new Date(u.createdAt).toLocaleDateString();
+      },
+
+      renderWallet(u, bal, rate) {
+        const s = State.settings;
+        const methods = Array.isArray(s.paymentMethods) && s.paymentMethods.length ? s.paymentMethods : ["bKash", "Nagad"];
+        const methodSel = document.getElementById("wd-method");
+        if (methodSel.options.length !== methods.length) methodSel.innerHTML = methods.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join("");
+        document.getElementById("wallet-rate-badge").textContent = `1 PT = ৳${rate}`;
+        document.getElementById("wallet-avail-pts").textContent = `${bal.available} PTS`;
+        document.getElementById("wallet-avail-bdt").textContent = `৳${(bal.available * rate).toLocaleString()} BDT`;
+        document.getElementById("wallet-locked-pts").textContent = `${bal.pending} PTS`;
+        document.getElementById("wallet-life-pts").textContent = `${bal.lifetime} PTS`;
+        document.getElementById("wallet-min-wd").textContent = `Min: ${s.minWithdrawalPoints} PTS`;
+        document.getElementById("w-task-earn").textContent = `${bal.taskE} PTS`;
+        document.getElementById("w-ref-earn").textContent = `${bal.refE} PTS`;
+        document.getElementById("w-streak-earn").textContent = `${bal.streakE} PTS`;
+        document.getElementById("w-aff-earn").textContent = `${bal.affE} PTS`;
+        document.getElementById("wallet-ref-code").value = u.referralCode;
+        if (!document.getElementById("wd-name").value) document.getElementById("wd-name").value = u.name;
+        if (!document.getElementById("wd-mobile").value && u.mobile) document.getElementById("wd-mobile").value = u.mobile;
+
+        let txs = State.transactions;
+        if (this.walletFilter !== "all") txs = txs.filter(t => t.category === this.walletFilter);
+        document.getElementById("wallet-history-list").innerHTML = txs.length ? txs.map(t => this.txRowHTML(t)).join("") : `<div class="fs-13 text-muted">No transactions found.</div>`;
+      },
+      filterWalletHistory(f, btn) { this.walletFilter = f; btn.parentElement.querySelectorAll(".pill-btn").forEach(b => b.classList.remove("active")); btn.classList.add("active"); this.renderAll(); },
+
+      txRowHTML(t) {
+        const now = Date.now(), matured = !t.unlocksAt || now >= t.unlocksAt;
+        const effStatus = (t.status === "Pending" && matured && (t.category === "earned" || t.category === "referral" || t.category === "streak")) ? "Unlocked" : t.status;
+        const isOut = t.category === "withdrawal" || t.category === "store";
+        const badge = (effStatus === "Unlocked" || effStatus === "Paid" || effStatus === "Completed" || effStatus === "Approved") ? "badge-success" : effStatus === "Rejected" ? "badge-danger" : "badge-warning";
+        const txnCode = t.txnCode || ("TXN-" + String(t.id || t.createdAt).slice(-6).toUpperCase());
+        return `
+          <div class="tx-item">
+            <div style="min-width:0;"><div class="fs-13" style="font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(t.title)}</div><div class="fs-12 text-muted">${txnCode} • ${new Date(t.createdAt).toLocaleDateString()}</div></div>
+            <div style="text-align:right; flex-shrink:0;"><div class="fs-13" style="font-weight:800; color:${isOut ? '#f87171' : 'var(--gold-400)'};">${isOut ? '-' : '+'}${t.points} PTS</div><div style="display:flex; gap:5px; justify-content:flex-end; align-items:center; margin-top:3px;"><span class="badge ${badge}">${escapeHtml(effStatus)}</span><button class="btn btn-sm btn-outline" style="padding:2px 6px; font-size:10px;" onclick="Actions.downloadReceipt('${t.id}')">⬇ Receipt</button></div></div>
+          </div>`;
+      },
+
+      checkWishlistUpdates(u) {
+        const wish = u.wishlist || [], seen = JSON.parse(localStorage.getItem("az_seen_versions") || "{}");
+        const updated = State.products.filter(p => wish.includes(p.id) && seen[p.id] && seen[p.id] !== p.version);
+        const banner = document.getElementById("update-alert-banner");
+        if (updated.length) { document.getElementById("update-alert-text").textContent = `🚀 App Update: ${updated[0].name} (${updated[0].version}) available!`; banner.classList.remove("hidden"); }
+        else banner.classList.add("hidden");
+      },
+      dismissUpdateAlert() { const seen = {}; State.products.forEach(p => seen[p.id] = p.version || "1.0"); localStorage.setItem("az_seen_versions", JSON.stringify(seen)); document.getElementById("update-alert-banner").classList.add("hidden"); },
+
+      filterStore(cat, btn) { this.storeFilter = cat; btn.parentElement.querySelectorAll(".pill-btn").forEach(b => b.classList.remove("active")); btn.classList.add("active"); this.renderStore(); },
+      renderStore() {
+        const rate = Number(State.settings.conversionRate || 30), wish = State.userProfile?.wishlist || [];
+        const sortBy = document.getElementById("store-sort-select")?.value || "featured";
+        let list = State.products.filter(p => {
+          if (p.active === false) return false;
+          if (this.storeFilter === "vip" && !p.vipOnly) return false;
+          if (this.storeFilter === "featured" && !p.featured) return false;
+          if (!["all","vip","featured"].includes(this.storeFilter) && p.category !== this.storeFilter) return false;
+          if (this.searchQuery && !`${p.name} ${p.category} ${p.tagline||''} ${p.details||''}`.toLowerCase().includes(this.searchQuery)) return false;
+          return true;
+        });
+
+        if (sortBy === "low") list.sort((a,b) => (a.directPriceBdt||0) - (b.directPriceBdt||0));
+        else if (sortBy === "high") list.sort((a,b) => (b.directPriceBdt||0) - (a.directPriceBdt||0));
+        else if (sortBy === "rating") list.sort((a,b) => Number(b.rating||0) - Number(a.rating||0));
+
+        const grid = document.getElementById("store-grid");
+        if (!list.length) { grid.innerHTML = `<div class="card fs-13 text-muted" style="grid-column:span 2; text-align:center;">No matching apps found.</div>`; return; }
+
+        grid.innerHTML = list.map(p => {
+          const bdt = p.directPriceBdt || (p.pricePoints * rate), orig = p.originalPriceBdt || 0, offPct = orig > bdt ? Math.round(((orig - bdt) / orig) * 100) : 0;
+          const logoSrc = safeImgSrc(p.logoUrl), bannerSrc = safeImgSrc(p.bannerUrl);
+          const uploadedPic = logoSrc || bannerSrc;
+          const isWished = wish.includes(p.id);
+
+          // Pure clean full image when uploaded (zero icons or badges on top of the pic!)
+          const visualHtml = uploadedPic
+            ? `<img class="full-logo-img" src="${escapeHtml(uploadedPic)}" alt="${escapeHtml(p.name)}"/>`
+            : `<div class="store-logo-fallback">${LOGO_PRESETS[p.logoPreset] || LOGO_PRESETS.rewards}</div>`;
+
+          return `
+            <div class="store-card">
+              <div class="store-showcase-img" onclick="UI.openProductDetails('${p.id}')">${visualHtml}</div>
+              <div class="store-card-body">
+                <div class="store-meta-row">
+                  <div style="display:flex; gap:4px; align-items:center; min-width:0; overflow:hidden;">
+                    ${p.vipOnly ? `<span class="badge badge-gold">👑 VIP</span>` : (p.badge ? `<span class="badge badge-gold">${escapeHtml(p.badge)}</span>` : '')}
+                    <span class="badge badge-purple">★ ${escapeHtml(p.rating || '4.9')}</span>
+                  </div>
+                  <button type="button" class="wish-inline-btn ${isWished?'saved':''}" onclick="Actions.toggleWishlist('${p.id}')" title="Wishlist">${isWished ? '♥' : '♡'}</button>
+                </div>
+                <div class="store-title" onclick="UI.openProductDetails('${p.id}')">${escapeHtml(p.name)}</div>
+                <div class="store-price-row"><span class="price-now">৳${bdt.toLocaleString()}</span>${orig ? `<span class="price-old">৳${orig.toLocaleString()}</span>` : ''}${offPct > 0 ? `<span class="price-off">${offPct}% OFF</span>` : ''}</div>
+                <div style="display:grid; grid-template-columns:1fr auto; gap:5px;">
+                  <button class="btn btn-buy-solid" onclick="UI.openCheckoutModal('${p.id}')">BUY NOW</button>
+                  <button class="btn btn-sm btn-outline" onclick="Actions.addToCart('${p.id}')" title="Add to Cart">🛒</button>
+                </div>
+              </div>
+            </div>`;
+        }).join("");
+      },
+
+      openProductDetails(prodId) {
+        const p = State.products.find(x => x.id === prodId); if (!p) return;
+        const rate = Number(State.settings.conversionRate || 30), bdt = p.directPriceBdt || (p.pricePoints * rate), orig = p.originalPriceBdt || 0, offPct = orig > bdt ? Math.round(((orig - bdt) / orig) * 100) : 0;
+        const features = Array.isArray(p.features) && p.features.length ? p.features : ["Verified App Package", "5–6 Min WhatsApp Delivery"];
+        const logoSrc = safeImgSrc(p.logoUrl), bannerSrc = safeImgSrc(p.bannerUrl);
+        const mainPic = logoSrc || bannerSrc;
+        const logoEl = mainPic ? `<img src="${escapeHtml(mainPic)}" alt=""/>` : (LOGO_PRESETS[p.logoPreset] || LOGO_PRESETS.rewards);
+        const prodReviews = State.reviews.filter(r => r.productId === prodId);
+
+        this.openModal("App Details & Reviews", `
+          <div style="display:flex; gap:12px; align-items:center; margin-bottom:12px;">
+            <div class="store-logo-center" style="width:62px; height:62px; flex-shrink:0;">${logoEl}</div>
+            <div style="flex:1;">
+              <span class="badge badge-purple">${escapeHtml(p.category)}</span>
+              <h3 style="font-size:16px; font-weight:800; margin-top:4px;">${escapeHtml(p.name)}</h3>
+              <div class="fs-12 text-muted">v${escapeHtml(p.version||'1.0')} • ★ ${escapeHtml(p.rating||'4.9')}</div>
+            </div>
+          </div>
+          ${bannerSrc && bannerSrc !== mainPic ? `<img src="${escapeHtml(bannerSrc)}" style="width:100%; height:135px; object-fit:cover; border-radius:12px; margin-bottom:12px;"/>` : ''}
+          <div class="card" style="background:rgba(124,58,237,0.12); border-color:var(--border-gold);">
+            <div style="display:flex; align-items:baseline; gap:8px;"><span style="font-size:21px; font-weight:800; color:var(--gold-400);">৳${bdt.toLocaleString()}</span>${orig ? `<span class="price-old">৳${orig.toLocaleString()}</span>` : ''}${offPct ? `<span class="price-off">${offPct}% OFF</span>` : ''}</div>
+          </div>
+          <p class="fs-13 text-muted" style="line-height:1.55;">${escapeHtml(p.details || p.desc)}</p>
+          <ul class="feature-list">${features.map(f => `<li>${escapeHtml(f)}</li>`).join("")}</ul>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px;">
+            <button class="btn btn-outline" onclick="Actions.addToCart('${p.id}')">🛒 Add to Cart</button>
+            <button class="btn btn-gold" onclick="UI.openCheckoutModal('${p.id}')">BUY NOW</button>
+          </div>
+          <div class="section-title mt-12" style="font-size:14px;"><span>Reviews (${prodReviews.length})</span></div>
+          <form onsubmit="Actions.submitAppReview(event, '${p.id}')" class="card" style="padding:10px;">
+            <select id="rev-rating" class="form-control mb-12"><option value="5">★★★★★ (5)</option><option value="4">★★★★ (4)</option><option value="3">★★★ (3)</option></select>
+            <div style="display:flex; gap:6px;"><input id="rev-comment" class="form-control" placeholder="Write review..." required /><button type="submit" class="btn btn-primary btn-sm">Post</button></div>
+          </form>
+          ${prodReviews.map(r => `<div class="tx-item"><div><strong>${escapeHtml(r.userName)}</strong> <span class="text-gold">${'★'.repeat(r.rating||5)}</span><div class="fs-12 text-muted">${escapeHtml(r.comment)}</div></div></div>`).join("") || `<div class="fs-12 text-muted">No reviews yet.</div>`}
+        `);
+      },
+
+      openCartModal() {
+        const cartIds = State.userProfile?.cart || [];
+        const items = cartIds.map(id => State.products.find(p => p.id === id)).filter(Boolean);
+        const total = items.reduce((sum, p) => sum + Number(p.directPriceBdt || 0), 0);
+        this.openModal(`🛒 Shopping Cart (${items.length})`, items.length ? `
+          ${items.map(p => `<div class="tx-item"><div><strong class="fs-13">${escapeHtml(p.name)}</strong><div class="fs-12 text-gold">৳${p.directPriceBdt}</div></div><button class="btn btn-sm btn-danger" onclick="Actions.removeFromCart('${p.id}')">Remove</button></div>`).join("")}
+          <div class="card mt-12" style="display:flex; justify-content:space-between;"><strong>Subtotal</strong><strong class="text-gold">৳${total.toLocaleString()}</strong></div>
+          <button class="btn btn-gold btn-block" onclick="UI.openCheckoutModal('cart', { id:'cart', name:'Cart (${items.length} Apps)', directPriceBdt:${total}, cartItems:${JSON.stringify(items.map(i=>i.id)).replace(/"/g,'&quot;')} })">Checkout All (${items.length} Apps)</button>
+        ` : `<p class="fs-13 text-muted" style="text-align:center; padding:18px;">Your cart is empty! Tap 🛒 on any app to add it.</p>`);
+      },
+
+      openCheckoutModal(prodId, overrideItem = null) {
+        const p = overrideItem || State.products.find(x => x.id === prodId); if (!p) return;
+        State.appliedCoupon = null;
+        const vipTier = State.userProfile?.vipTier || "Bronze", vipPct = (VIP_PLANS[vipTier]?.discountPct) || 0;
+        if (p.vipOnly && vipTier === "Bronze") { this.toast("VIP Exclusive App! Upgrade to Silver/Gold/Diamond first.", "error"); return this.openVipModal(); }
+
+        const baseBdt = Number(p.directPriceBdt || 0), finalBdt = Math.max(1, Math.round(baseBdt * (1 - vipPct / 100)));
+        const payNums = State.settings.paymentNumbers || { bKash:"01700-000000 (Personal)", Nagad:"01800-000000 (Personal)" };
+        const methods = Object.keys(payNums), firstMethod = methods[0] || "bKash", u = State.userProfile || {};
+
+        window.__pendingCheckout = { prodId: p.id, name: p.name, baseBdt, vipPct, orderType: p.orderType || "app", vipTargetTier: p.vipTargetTier || "", cartItems: p.cartItems || null };
+
+        this.openModal("Checkout & Promo Coupon", `
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; padding-bottom:10px; border-bottom:1px solid var(--border-glass);">
+            <div><div class="fs-13" style="font-weight:800;">${escapeHtml(p.name)}</div><div class="fs-12 text-muted">Base: ৳${baseBdt} ${vipPct ? `• ${vipTier} (-${vipPct}%)` : ''}</div></div>
+            <div style="font-size:18px; font-weight:800; color:var(--gold-400);" id="chk-final-price">৳${finalBdt}</div>
+          </div>
+          <div class="whatsapp-notice-box">⚠️ <strong>গুরুত্বপূর্ণ নোটিশ:</strong> অর্ডার করার <strong>৫ থেকে ৬ মিনিটের মধ্যেই</strong> আপনার WhatsApp নাম্বারে অ্যাপটি পাঠিয়ে দেওয়া হবে। অনুগ্রহ করে সচল <strong>WhatsApp নাম্বারটি সঠিকভাবে দিন</strong>।</div>
+          <div style="display:flex; gap:8px; margin-bottom:10px;"><input id="chk-coupon-input" class="form-control" placeholder="Coupon (e.g. AZ10)" style="text-transform:uppercase;" /><button type="button" class="btn btn-primary btn-sm" onclick="Actions.applyCouponCode()">Apply</button></div>
+          <div id="chk-coupon-msg" class="fs-12 text-success hidden" style="margin-bottom:8px;"></div>
+          <div class="admin-pay-box">
+            <div class="fs-12 text-gold" style="font-weight:700;">Admin Number (<span id="chk-method-label">${escapeHtml(firstMethod)}</span>)</div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;"><strong id="chk-admin-number">${escapeHtml(payNums[firstMethod]||'')}</strong><button type="button" class="btn btn-sm btn-gold" onclick="Actions.copyAdminPayNumber()">Copy</button></div>
+          </div>
+          <form onsubmit="Actions.submitOrder(event)">
+            <div class="form-group"><label class="form-label">Payment Method</label><select id="chk-method" class="form-control" onchange="UI.updateCheckoutAdminNumber()">${methods.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join("")}</select></div>
+            <div class="form-group"><label class="form-label">Sender Mobile</label><input type="tel" id="chk-sender-mobile" class="form-control" value="${escapeHtml(u.mobile||'')}" placeholder="017XXXXXXXX" required /></div>
+            <div class="form-group"><label class="form-label">Transaction ID (TrxID)</label><input type="text" id="chk-trx" class="form-control" placeholder="e.g. 9HG72K10" required /></div>
+            <div class="form-group"><label class="form-label">Active WhatsApp Number</label><input type="tel" id="chk-whatsapp" class="form-control" value="${escapeHtml(u.mobile||'')}" placeholder="017XXXXXXXX" required /></div>
+            <button type="submit" id="chk-submit-btn" class="btn btn-gold btn-block">Submit Order (৳${finalBdt})</button>
+          </form>
+        `);
+      },
+      updateCheckoutAdminNumber() { const m = document.getElementById("chk-method").value; document.getElementById("chk-method-label").textContent = m; document.getElementById("chk-admin-number").textContent = (State.settings.paymentNumbers||{})[m] || ""; },
+
+      openOrderSubmittedPopup(order) {
+        this.openModal("Order Placed!", `
+          <div style="text-align:center;">
+            <div style="width:60px;height:60px;margin:0 auto 10px;border-radius:50%;background:rgba(16,185,129,0.18);border:2px solid var(--success);display:flex;align-items:center;justify-content:center;font-size:28px;color:var(--success);">✓</div>
+            <h3 style="color:var(--gold-400);">অর্ডার সফলভাবে জমা হয়েছে!</h3>
+            <p class="fs-13 text-muted mt-8">স্ট্যাটাস: <strong>Order Placed</strong>। Admin TrxID যাচাই করে ৫–৬ মিনিটে আপনার WhatsApp (<strong>${escapeHtml(order.whatsappNumber)}</strong>)-এ ডেলিভারি করবে।</p>
+            <button class="btn btn-gold btn-block mt-12" onclick="UI.closeModal(); UI.navigate('orders');">Track Order</button>
+            <button class="btn btn-success btn-block mt-8" onclick="Actions.openAdminWhatsApp('${escapeHtml(order.productName)}','${escapeHtml(order.trxId)}')">WhatsApp Admin</button>
+          </div>`);
+      },
+
+      renderOrdersTab() {
+        const listEl = document.getElementById("orders-history-list");
+        if (!State.orders.length) { listEl.innerHTML = `<div class="card fs-13 text-muted" style="text-align:center;">No orders yet!</div>`; return; }
+        listEl.innerHTML = State.orders.map(o => {
+          const st = o.status || "Order Placed", isCancelled = st === "Rejected" || st === "Order Cancelled" || st === "Cancelled";
+          const stepIdx = st === "Delivered" ? 4 : st === "Processing" ? 3 : (st === "Payment Verified" || st === "Approved") ? 2 : 1;
+          return `
+            <div class="card">
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+                <div><div class="fs-13" style="font-weight:800;">${escapeHtml(o.productName)}</div><div class="fs-12 text-gold mt-8">৳${o.priceBdt||0} • ${escapeHtml(o.paymentMethod||'bKash')} • TrxID: ${escapeHtml(o.trxId||'-')}</div></div>
+                <span class="badge ${st==='Delivered'?'badge-success':isCancelled?'badge-danger':'badge-warning'}">${isCancelled?'Order Cancelled':escapeHtml(st)}</span>
+              </div>
+              ${!isCancelled ? `
+                <div class="order-steps">
+                  <div class="step-node ${stepIdx>=1?(stepIdx===1?'active':'done'):''}"><div class="step-dot">1</div><div class="step-label">Order Placed</div></div>
+                  <div class="step-node ${stepIdx>=2?(stepIdx===2?'active':'done'):''}"><div class="step-dot">2</div><div class="step-label">Payment Verified</div></div>
+                  <div class="step-node ${stepIdx>=3?(stepIdx===3?'active':'done'):''}"><div class="step-dot">3</div><div class="step-label">Processing</div></div>
+                  <div class="step-node ${stepIdx>=4?'done':''}"><div class="step-dot">4</div><div class="step-label">Delivered</div></div>
+                </div>` : `<div class="fs-12 text-danger mt-8">Order Cancelled. Contact Support for details.</div>`}
+              ${safeUrl(o.downloadUrl) && st === "Delivered" ? `<a href="${escapeHtml(o.downloadUrl)}" target="_blank" class="btn btn-sm btn-gold btn-block mt-8">⬇ Download Digital Product</a>` : ''}
+            </div>`;
+        }).join("");
+      },
+
+      openMyDownloadsModal() {
+        const delivered = State.orders.filter(o => o.status === "Delivered" && safeUrl(o.downloadUrl));
+        this.openModal("⬇ My Downloads", delivered.length ? delivered.map(o => `<div class="tx-item"><div><strong>${escapeHtml(o.productName)}</strong><div class="fs-12 text-muted">${new Date(o.createdAt).toLocaleDateString()}</div></div><a href="${escapeHtml(o.downloadUrl)}" target="_blank" class="btn btn-sm btn-gold">Download</a></div>`).join("") : `<p class="fs-13 text-muted">No delivered digital downloads yet.</p>`);
+      },
+
+      openReferralDashboardModal() {
+        const u = State.userProfile, invited = Number(u.invitedCount || State.referrals.length), registered = State.referrals.length;
+        const qualified = State.referrals.filter(r => r.status === "Qualified").length, pending = State.referrals.filter(r => r.status === "Pending").length, rejected = State.referrals.filter(r => r.status === "Rejected").length;
+        const active = State.referrals.filter(r => Number(r.consecutiveDays || 0) > 0 && r.status === "Pending").length, refIncome = this.computeBalances().refE, reqDays = Number(State.settings.referralRequiredDays || 7);
+        const listHtml = State.referrals.length ? State.referrals.map(r => {
+          const days = Math.min(reqDays, Number(r.consecutiveDays || 0)), pct = Math.round((days / reqDays) * 100);
+          return `<div class="card" style="padding:12px;"><div style="display:flex; justify-content:space-between; align-items:center;"><div><strong class="fs-13">${escapeHtml(r.referredName || 'Friend')}</strong><div class="fs-12 text-muted">${escapeHtml(r.referredUniqueId || '')}</div></div><span class="badge ${r.status==='Qualified'?'badge-success':r.status==='Rejected'?'badge-danger':'badge-warning'}">${escapeHtml(r.status)}</span></div><div class="fs-12 text-muted mt-8">7-Day Progress: <strong>${days} / ${reqDays} Days</strong></div><div class="level-bar-bg"><div class="level-bar-fill" style="width:${pct}%;"></div></div></div>`;
+        }).join("") : `<div class="fs-13 text-muted">No referrals yet. Share your link below!</div>`;
+
+        this.openModal("🤝 Smart Referral Dashboard", `
+          <div class="card" style="background:rgba(124,58,237,0.12);"><div class="fs-12 text-muted">Your Referral Code & Link</div><div style="font-size:18px; font-weight:800; color:var(--gold-400); margin:4px 0 8px;">${escapeHtml(u.referralCode)}</div><div style="display:flex; gap:8px;"><button class="btn btn-gold btn-sm" style="flex:1;" onclick="Actions.copyReferralLink()">Copy Link</button><button class="btn btn-primary btn-sm" style="flex:1;" onclick="Actions.shareReferralLink()">Share Link</button></div></div>
+          <div class="stats-grid-3">
+            <div class="stat-card"><div class="stat-label">Invited / Reg</div><div class="stat-value">${invited} / ${registered}</div></div>
+            <div class="stat-card"><div class="stat-label">Active (1–6d)</div><div class="stat-value text-gold">${active}</div></div>
+            <div class="stat-card"><div class="stat-label">7d Qualified</div><div class="stat-value text-success">${qualified}</div></div>
+            <div class="stat-card"><div class="stat-label">Pending</div><div class="stat-value">${pending}</div></div>
+            <div class="stat-card"><div class="stat-label">Rejected</div><div class="stat-value text-danger">${rejected}</div></div>
+            <div class="stat-card"><div class="stat-label">Ref Income</div><div class="stat-value text-gold">${refIncome} PTS</div></div>
+          </div>
+          <div class="fs-12 text-muted mb-12">Rule: Referred user must complete <strong>${reqDays} consecutive days</strong> of verified tasks to qualify (+${State.settings.referralBonusPoints||10} PTS).</div>
+          <div class="section-title" style="font-size:14px;"><span>Referral History & Day 1–7 Progress</span></div>
+          ${listHtml}
+        `);
+      },
+
+      openStreakHistoryModal() {
+        const html = State.streakHistory.length ? State.streakHistory.map(h => `<div class="tx-item"><div><strong>${escapeHtml(h.date)}</strong><div class="fs-12 text-muted">Day ${h.dayNumber} of 7</div></div><span class="badge badge-success">✓ Verified</span></div>`).join("") : `<p class="fs-13 text-muted">No streak activity recorded yet. Complete 1 task today!</p>`;
+        this.openModal("🔥 7-Day Streak History (Asia/Dhaka)", html);
+      },
+
+      openWishlistModal() {
+        const wish = State.userProfile?.wishlist || [], items = State.products.filter(p => wish.includes(p.id));
+        this.openModal("❤️ Wishlist", items.length ? items.map(p => `<div class="tx-item"><div><strong>${escapeHtml(p.name)}</strong><div class="fs-12 text-gold">৳${p.directPriceBdt} • v${escapeHtml(p.version||'1.0')}</div></div><div style="display:flex;gap:5px;"><button class="btn btn-sm btn-gold" onclick="UI.openCheckoutModal('${p.id}')">Buy</button><button class="btn btn-sm btn-danger" onclick="Actions.toggleWishlist('${p.id}'); UI.openWishlistModal();">✕</button></div></div>`).join("") : `<p class="fs-13 text-muted">No saved apps.</p>`);
+      },
+
+      openVipModal() {
+        const cur = (State.userProfile?.vipTier && State.userProfile.vipTier !== "Free") ? State.userProfile.vipTier : "Bronze";
+        const cards = Object.entries(VIP_PLANS).map(([tier, info]) => `
+          <div class="card" style="border-color:${cur===tier?'var(--gold-400)':'var(--border-glass)'};">
+            <div style="display:flex; justify-content:space-between; align-items:center;"><strong>${info.badge}</strong><span class="badge ${cur===tier?'badge-success':'badge-gold'}">${cur===tier?'Current':(info.priceBdt?`৳${info.priceBdt}/mo`:'Free')}</span></div>
+            <ul class="feature-list">${info.benefits.map(b => `<li>${escapeHtml(b)}</li>`).join("")}</ul>
+            ${info.priceBdt > 0 && cur !== tier ? `<button class="btn btn-gold btn-sm btn-block" onclick="UI.openCheckoutModal('vip_${tier}', { id:'vip_${tier}', name:'VIP ${tier} Membership', directPriceBdt:${info.priceBdt}, orderType:'vip_upgrade', vipTargetTier:'${tier}' })">Upgrade to ${tier} (৳${info.priceBdt})</button>` : ''}
+          </div>`).join("");
+        this.openModal("👑 VIP Membership Levels", cards);
+      },
+
+      openSpinModal() {
+        const today = getDhakaDateStr(), canSpin = State.taskClaims["daily_spin_date"] !== today;
+        this.openModal("🎡 Spin & Win", `
+          <div style="text-align:center;">
+            <p class="fs-13 text-muted">1 Free Spin per day (Asia/Dhaka)!</p>
+            <div class="spin-wheel-wrap"><div class="spin-pointer"></div><div class="spin-wheel" id="spin-wheel-el" style="transform:rotate(${State.spinDeg}deg);">
+              <svg viewBox="0 0 200 200" width="198" height="198"><g transform="translate(100,100)">
+                <path d="M0,0 L0,-100 A100,100 0 0,1 86.6,-50 Z" fill="#7c3aed"/><text x="28" y="-52" fill="#fff" font-size="13" font-weight="bold">+1 PT</text>
+                <path d="M0,0 L86.6,-50 A100,100 0 0,1 86.6,50 Z" fill="#f59e0b"/><text x="48" y="4" fill="#090d16" font-size="13" font-weight="bold">+5 PTS</text>
+                <path d="M0,0 L86.6,50 A100,100 0 0,1 0,100 Z" fill="#0284c7"/><text x="24" y="60" fill="#fff" font-size="13" font-weight="bold">+2 PTS</text>
+                <path d="M0,0 L0,100 A100,100 0 0,1 -86.6,50 Z" fill="#10b981"/><text x="-58" y="60" fill="#fff" font-size="13" font-weight="bold">+10 PTS</text>
+                <path d="M0,0 L-86.6,50 A100,100 0 0,1 -86.6,-50 Z" fill="#db2777"/><text x="-82" y="4" fill="#fff" font-size="13" font-weight="bold">+3 PTS</text>
+                <path d="M0,0 L-86.6,-50 A100,100 0 0,1 0,-100 Z" fill="#4f46e5"/><text x="-60" y="-52" fill="#fff" font-size="13" font-weight="bold">+4 PTS</text>
+                <circle r="18" fill="#0f172a" stroke="#fbbf24" stroke-width="3"/>
+              </g></svg>
+            </div></div>
+            <button id="spin-go-btn" class="btn btn-gold btn-block" ${canSpin?'':'disabled'} onclick="Actions.executeDailySpin()">${canSpin?'Spin Now!':'Already Spun Today'}</button>
+          </div>`);
+      },
+
+      async openLeaderboardModal(tab = "earners") {
+        this.openModal("🏆 Leaderboard & Achievements", `
+          <div class="filter-scroll">
+            <button class="pill-btn ${tab==='earners'?'active':''}" onclick="UI.openLeaderboardModal('earners')">Top 10 Earners</button>
+            <button class="pill-btn ${tab==='referral'?'active':''}" onclick="UI.openLeaderboardModal('referral')">Top 10 Referrers</button>
+            <button class="pill-btn ${tab==='weekly'?'active':''}" onclick="UI.openLeaderboardModal('weekly')">Weekly</button>
+            <button class="pill-btn ${tab==='monthly'?'active':''}" onclick="UI.openLeaderboardModal('monthly')">Monthly</button>
+            <button class="pill-btn ${tab==='badges'?'active':''}" onclick="UI.openLeaderboardModal('badges')">Achievements</button>
+          </div>
+          <div id="lb-body"><div class="fs-13 text-muted">Loading...</div></div>
+        `);
+        const el = document.getElementById("lb-body");
+        if (tab === "badges") {
+          const unlocked = new Set(State.userProfile?.achievements || ["verified_member"]);
+          el.innerHTML = ACHIEVEMENTS_DEF.map(a => `<div class="tx-item"><div style="display:flex; align-items:center; gap:10px;"><span style="font-size:22px;">${a.icon}</span><div><strong>${a.title}</strong><div class="fs-12 text-muted">${a.desc}</div></div></div><span class="badge ${unlocked.has(a.id)?'badge-success':'badge-warning'}">${unlocked.has(a.id)?'Unlocked':'Locked'}</span></div>`).join("");
+          return;
+        }
+        const rows = await Actions.fetchLeaderboard(tab), medals = ["🥇", "🥈", "🥉"];
+        el.innerHTML = rows.map((r, i) => `<div class="tx-item"><div><strong>${medals[i] || `#${i+1}`} ${escapeHtml(r.name)}</strong><div class="fs-12 text-muted">${escapeHtml(r.vipTier || 'Bronze')}</div></div><span class="badge badge-gold">${tab==='referral' ? `${r.score} Refs` : `${r.score} PTS`}</span></div>`).join("");
+      },
+
+      openSecurityCenterModal() {
+        const u = State.userProfile, history = JSON.parse(localStorage.getItem("az_login_history") || "[]");
+        this.openModal("🛡️ Security Center", `
+          <div class="card"><div class="tx-item"><span class="fs-13 text-muted">Verification</span><span class="badge badge-info">✓ Verified</span></div><div class="tx-item"><span class="fs-13 text-muted">Email</span><strong class="fs-12">${escapeHtml(u.email)}</strong></div><div class="tx-item"><span class="fs-13 text-muted">Status</span><span class="badge badge-success">${escapeHtml(u.status||'Active')}</span></div></div>
+          <div class="section-title" style="font-size:14px;"><span>Login Devices</span></div>
+          <div class="card">${history.map(h => `<div class="tx-item"><div><strong class="fs-12">${escapeHtml(h.device)}</strong><div class="fs-12 text-muted">${escapeHtml(h.time)}</div></div><span class="badge badge-success">Active</span></div>`).join("") || 'Active'}</div>
+          <button class="btn btn-primary btn-block mb-12" onclick="Actions.sendQuickResetPass()">Send Password Reset Email</button>
+          <button class="btn btn-danger btn-block" onclick="Actions.handleLogout()">Secure Logout</button>
+        `);
+      },
+
+      openSupportCenterModal(tab = "tickets") {
+        this.activeTicketId = null;
+        const faqs = [
+          { q:"7-Day Streak কীভাবে কাজ করে?", a:"প্রতিদিন (Asia/Dhaka সময় অনুযায়ী) অন্তত ১টি যোগ্য টাস্ক সম্পন্ন করলে স্ট্রিক ১ দিন বাড়বে। ১ দিন মিস করলে আবার Day 1 থেকে শুরু হবে।" },
+          { q:"Referral Bonus কখন পাবো?", a:"আপনার লিংক দিয়ে রেজিস্টার করা বন্ধু টানা ৭ দিন নিয়মিত অ্যাক্টিভ টাস্ক সম্পন্ন করলে রেফারেলটি Qualified হবে ও বোনাস যোগ হবে।" },
+          { q:"অর্ডার করলে অ্যাপ কীভাবে পাবো?", a:"পেমেন্ট TrxID ও আপনার WhatsApp নাম্বার দিয়ে অর্ডার করলে ৫–৬ মিনিটের মধ্যেই Admin WhatsApp-এ ও My Downloads-এ অ্যাপ দেবে।" }
+        ];
+        const faqHtml = faqs.map(f => `<div class="faq-item" onclick="this.querySelector('.faq-a').classList.toggle('hidden')"><div class="faq-q"><span>${f.q}</span><span>▾</span></div><div class="faq-a hidden">${f.a}</div></div>`).join("");
+        const listHtml = State.tickets.map(t => `<div class="card" style="cursor:pointer;padding:12px;" onclick="UI.openTicketThread('${t.id}')"><div style="display:flex;justify-content:space-between;"><strong>${escapeHtml(t.subject)}</strong><span class="badge ${t.status==='Replied'?'badge-success':'badge-warning'}">${escapeHtml(t.status||'Open')}</span></div><div class="fs-12 text-muted mt-8">${escapeHtml((t.messages||[]).slice(-1)[0]?.text||'')}</div></div>`).join("") || `<p class="fs-13 text-muted">No tickets yet.</p>`;
+        this.openModal("💬 Support Center & FAQ", `
+          <div class="tab-switch"><button class="${tab==='tickets'?'active':''}" onclick="UI.openSupportCenterModal('tickets')">Tickets</button><button class="${tab==='faq'?'active':''}" onclick="UI.openSupportCenterModal('faq')">FAQ</button></div>
+          ${tab==='faq' ? faqHtml + `<button class="btn btn-success btn-block mt-12" onclick="Actions.openAdminWhatsApp()">WhatsApp Support</button>` : `<form onsubmit="Actions.createSupportTicket(event)" class="card" style="background:rgba(124,58,237,0.1);"><div class="form-group"><select id="tkt-subject" class="form-control"><option>Order / Delivery Issue</option><option>Referral / Streak Issue</option><option>Wallet / Withdrawal</option></select></div><div class="form-group"><textarea id="tkt-msg" class="form-control" rows="2" placeholder="Write message..." required></textarea></div><button type="submit" class="btn btn-gold btn-block btn-sm">Send Ticket</button></form>${listHtml}`}
+        `);
+      },
+      renderTicketMessagesHTML(t) { return (t.messages||[]).map(m => `<div class="chat-msg ${m.sender==='admin'?'admin':'user'}"><div style="font-size:10px;opacity:0.75;">${m.sender==='admin'?'👑 Admin':'You'}</div><div>${escapeHtml(m.text)}</div></div>`).join(""); },
+      openTicketThread(id) { const t = State.tickets.find(x => x.id === id); if (!t) return; this.activeTicketId = id; this.openModal(`Ticket: ${t.subject}`, `<button class="btn btn-sm btn-outline mb-12" onclick="UI.openSupportCenterModal('tickets')">← Back</button><div class="chat-thread" id="ticket-chat-thread">${this.renderTicketMessagesHTML(t)}</div><form onsubmit="Actions.replyToTicket(event,'${t.id}')" style="display:flex;gap:8px;margin-top:10px;"><input id="tkt-reply-input" class="form-control" placeholder="Reply..." required/><button type="submit" class="btn btn-gold">Send</button></form>`); },
+
+      filterTasks(cat, btn) { this.earnFilter = cat; btn.parentElement.querySelectorAll(".pill-btn").forEach(b => b.classList.remove("active")); btn.classList.add("active"); this.renderTasks(); },
+      renderTasks() {
+        const now = Date.now(), today = getDhakaDateStr(), activeTasks = State.tasks.filter(t => t.active !== false);
+        let doneTodayCount = 0;
+        activeTasks.forEach(t => { if (State.taskClaims[t.id]?.lastDhakaDate === today) doneTodayCount++; });
+        document.getElementById("earn-progress-badge").textContent = `${doneTodayCount} / ${activeTasks.length} Today`;
+
+        const filtered = activeTasks.filter(t => this.earnFilter === "all" || t.type === this.earnFilter || (this.earnFilter === "quiz" && t.actionType === "quiz"));
+        if (!filtered.length) { document.getElementById("tasks-list").innerHTML = `<div class="card fs-13 text-muted" style="text-align:center;">No tasks available right now.</div>`; return; }
+        document.getElementById("tasks-list").innerHTML = filtered.map(t => {
+          const cl = State.taskClaims[t.id] || {}, todayCnt = cl.lastDhakaDate === today ? Number(cl.todayCount || 0) : 0, limit = Number(t.dailyLimit || 1);
+          const onCd = todayCnt >= limit || (cl.claimedAt && (now - cl.claimedAt < (t.cooldownHours || 24) * 3600000) && limit <= 1);
+          return `
+            <div class="task-item">
+              <div class="task-icon">${t.icon || "🎬"}</div>
+              <div class="task-info">
+                <div class="task-title">${escapeHtml(t.title)}</div>
+                <div class="task-desc">${escapeHtml(t.desc)}</div>
+                <div class="mt-8" style="display:flex; gap:5px; flex-wrap:wrap;"><span class="badge badge-gold">+${t.points} PTS</span><span class="badge badge-purple">${todayCnt}/${limit} Today</span></div>
+              </div>
+              <button class="btn btn-sm ${onCd?'btn-outline':'btn-gold'}" ${onCd?'disabled':''} onclick="Actions.startTask('${t.id}')">${t.actionType==='referral'?'Invite':onCd?'Done':(t.actionType==='quiz'?'Solve Quiz':'Start')}</button>
+            </div>`;
+        }).join("");
+      },
+
+      openEntryPopupNotice() { const s = State.settings; this.openModal(s.entryPopupTitle || "Announcement", `<div style="text-align:center;"><div style="font-size:38px;">📢</div><p class="fs-13 text-muted mt-8">${escapeHtml(s.entryPopupMessage)}</p><button class="btn btn-gold btn-block mt-12" onclick="UI.closeModal()">${escapeHtml(s.entryPopupBtnText||"Explore")}</button></div>`); },
+      openTelegramReminderPopup() { if (!State.userProfile || !document.getElementById("modal-backdrop").classList.contains("hidden")) return; this.openModal("Join Our Telegram Channel", `<div style="text-align:center;"><div style="font-size:40px;">✈️</div><h4 class="mt-8 text-gold">নতুন অ্যাপ, অফার ও কুপন পেতে জয়েন করুন!</h4><div style="display:flex;gap:8px;margin-top:14px;"><button class="btn btn-outline" style="flex:1;" onclick="UI.closeModal()">Later</button><button class="btn btn-telegram" style="flex:1.4;" onclick="Actions.openTelegramChannel();UI.closeModal();">Join</button></div></div>`); },
+      updateWithdrawEstimate() { document.getElementById("wd-bdt-estimate").textContent = `Estimated Payout: ৳${(Number(document.getElementById("wd-points").value||0)*State.settings.conversionRate).toLocaleString()}`; },
+      openModal(t, h) { document.getElementById("modal-title").textContent = t; document.getElementById("modal-body").innerHTML = h; document.getElementById("modal-backdrop").classList.remove("hidden"); },
+      closeModal() { this.activeTicketId = null; document.getElementById("modal-backdrop").classList.add("hidden"); },
+      closeModalIfBackdrop(e) { if (e.target.id === "modal-backdrop") this.closeModal(); },
+      openForgotModal() { this.openModal("Reset Password", `<form onsubmit="Actions.handleForgotPassword(event)"><div class="form-group"><input type="email" id="forgot-email" class="form-control" placeholder="Your email" required/></div><button type="submit" class="btn btn-primary btn-block">Send Reset Email</button></form>`); },
+      openEditProfileModal() { const u = State.userProfile; this.openModal("Edit Profile", `<form onsubmit="Actions.handleProfileUpdate(event)"><div class="form-group"><label class="form-label">Name</label><input id="edit-name" class="form-control" value="${escapeHtml(u.name)}" required/></div><div class="form-group"><label class="form-label">WhatsApp</label><input id="edit-mobile" class="form-control" value="${escapeHtml(u.mobile||'')}" required/></div><button type="submit" class="btn btn-gold btn-block">Save</button></form>`); },
+      openNotificationsModal() { State.notifications.forEach(n => { if (!n.read && n.userId === State.userProfile.uid) updateDoc(doc(db,"notifications",n.id),{read:true}).catch(()=>{}); n.read = true; }); this.renderAll(); this.openModal("🔔 Notification Center", State.notifications.length ? State.notifications.map(n => `<div class="tx-item"><div><strong class="fs-13 text-gold">${escapeHtml(n.title)}</strong><div class="fs-12 text-muted">${escapeHtml(n.message)}</div><div class="fs-12 text-muted">${new Date(n.createdAt).toLocaleString()}</div></div></div>`).join("") : `<p class="fs-13 text-muted">No notifications.</p>`); }
+    };
+
+    const Actions = {
+      recordDeviceHistory() {
+        const list = JSON.parse(localStorage.getItem("az_login_history") || "[]");
+        list.unshift({ device: `${navigator.platform||'Mobile'} • ${navigator.userAgent.includes('Android')?'Android':'Browser'}`, time: new Date().toLocaleString() });
+        localStorage.setItem("az_login_history", JSON.stringify(list.slice(0, 5)));
+      },
+
+      async ensureUserProfile(firebaseUser, extra = {}) {
+        const userRef = doc(db, "users", firebaseUser.uid);
+        const snap = await getDoc(userRef);
+        this.recordDeviceHistory();
+        if (!snap.exists()) {
+          const uniqueId = "AZ-" + Math.floor(100000 + Math.random() * 900000);
+          const name = extra.name || firebaseUser.displayName || "AZ User";
+          const refCode = "AZ" + name.replace(/[^a-zA-Z]/g, "").slice(0, 4).toUpperCase() + Math.floor(10 + Math.random() * 89);
+          const profile = { uid: firebaseUser.uid, uniqueId, name, email: firebaseUser.email, mobile: extra.mobile || "", photoURL: firebaseUser.photoURL || "", referralCode: refCode, referredBy: null, invitedCount: 0, registeredReferralCount: 0, qualifiedReferralCount: 0, totalEarnedPoints: 0, vipTier: "Bronze", currentStreak: 0, longestStreak: 0, lastActiveDhakaDate: null, lastStreakCyclePaid: 0, wishlist: [], cart: [], achievements: ["verified_member"], adminBonusPoints: 0, status: "Active", createdAt: Date.now() };
+          await setDoc(userRef, profile);
+          const pendingRef = extra.refCode || localStorage.getItem("pending_ref_code");
+          if (pendingRef) await this.registerReferralClient(firebaseUser.uid, name, uniqueId, pendingRef);
+          return profile;
+        }
+        return snap.data();
+      },
+
+      async registerReferralClient(uid, name, uniqueId, code) {
+        const cleanCode = String(code || "").trim().toUpperCase();
+        if (!cleanCode) return;
+        try {
+          const invQ = await getDocs(query(collection(db, "users"), where("referralCode", "==", cleanCode)));
+          if (invQ.empty) return;
+          const invDoc = invQ.docs[0];
+          if (invDoc.id === uid) return;
+          await updateDoc(doc(db, "users", uid), { referredBy: invDoc.id });
+          await updateDoc(doc(db, "users", invDoc.id), { invitedCount: increment(1), registeredReferralCount: increment(1) });
+          await setDoc(doc(db, "referrals", uid), { inviterUid: invDoc.id, inviterCode: cleanCode, referredUid: uid, referredName: name, referredUniqueId: uniqueId, status: "Pending", consecutiveDays: 0, requiredDays: Number(State.settings.referralRequiredDays || 7), lastActiveDhakaDate: null, bonusCredited: false, createdAt: Date.now() });
+          await addDoc(collection(db, "notifications"), { userId: invDoc.id, title: "New Referral Joined!", message: `${name} registered with your referral link!`, read: false, createdAt: Date.now() });
+        } catch (e) {}
+      },
+
+      subscribeToFirebaseData(uid) {
+        State.unsubscribers.forEach(u => u()); State.unsubscribers = [];
+        State.unsubscribers.push(onSnapshot(doc(db, "users", uid), (s) => { if (s.exists()) { State.userProfile = s.data(); UI.renderAll(); } }));
+        State.unsubscribers.push(onSnapshot(doc(db, "settings", "global"), (s) => {
+          if (s.exists()) { State.settings = { ...State.settings, ...s.data() }; if (State.tasksFromDb !== null) State.tasks = State.tasksFromDb.length ? State.tasksFromDb : (State.settings.adsCleared ? [] : generate50DefaultTasks()); UI.renderAll(); }
+        }));
+        State.unsubscribers.push(onSnapshot(query(collection(db, "tasks"), orderBy("slot", "asc")), (s) => { State.tasksFromDb = s.docs.map(d => ({ id: d.id, ...d.data() })); State.tasks = !s.empty ? State.tasksFromDb : (State.settings.adsCleared ? [] : generate50DefaultTasks()); UI.renderAll(); }));
+        State.unsubscribers.push(onSnapshot(collection(db, "users", uid, "taskClaims"), (s) => { const c = {}; s.forEach(d => { c[d.id] = d.data(); if (d.id === "daily_spin") c["daily_spin_date"] = d.data().lastDhakaDate; }); State.taskClaims = c; UI.renderAll(); }));
+        State.unsubscribers.push(onSnapshot(collection(db, "users", uid, "streakHistory"), (s) => { State.streakHistory = s.docs.map(d => d.data()).sort((a,b)=>b.completedAt-a.completedAt); }));
+        State.unsubscribers.push(onSnapshot(query(collection(db, "transactions"), where("userId", "==", uid)), (s) => { State.transactions = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b)=>b.createdAt-a.createdAt); UI.renderAll(); }));
+        State.unsubscribers.push(onSnapshot(collection(db, "products"), (s) => { if (!s.empty) State.products = s.docs.map(d => ({ id: d.id, ...d.data() })); UI.renderAll(); }));
+        State.unsubscribers.push(onSnapshot(query(collection(db, "orders"), where("userId", "==", uid)), (s) => { State.orders = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b)=>b.createdAt-a.createdAt); UI.renderAll(); }));
+        State.unsubscribers.push(onSnapshot(query(collection(db, "referrals"), where("inviterUid", "==", uid)), (s) => { State.referrals = s.docs.map(d => d.data()).sort((a,b)=>b.createdAt-a.createdAt); UI.renderAll(); }));
+        State.unsubscribers.push(onSnapshot(query(collection(db, "support_tickets"), where("userId", "==", uid)), (s) => { State.tickets = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b)=>(b.updatedAt||b.createdAt)-(a.updatedAt||a.createdAt)); UI.renderAll(); }));
+        State.unsubscribers.push(onSnapshot(query(collection(db, "notifications"), where("userId", "in", [uid, "ALL"])), (s) => { State.notifications = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b)=>b.createdAt-a.createdAt); UI.renderAll(); }));
+        State.unsubscribers.push(onSnapshot(collection(db, "reviews"), (s) => { State.reviews = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b)=>b.createdAt-a.createdAt); }));
+
+        if (State.telegramTimerId) clearInterval(State.telegramTimerId);
+        State.telegramTimerId = setInterval(() => UI.openTelegramReminderPopup(), Math.max(30, Number(State.settings.telegramReminderSec || 90)) * 1000);
+      },
+
+      async loginWithGoogle() { try { UI.showLoading("Signing in with Gmail..."); const r = await signInWithPopup(auth, googleProvider); await this.ensureUserProfile(r.user); UI.toast(`Welcome ${r.user.displayName}!`, "success"); } catch (e) { UI.toast(e.message, "error"); } finally { UI.hideLoading(); } },
+      async handleEmailLogin(e) { e.preventDefault(); try { UI.showLoading("Logging in..."); const r = await signInWithEmailAndPassword(auth, document.getElementById("login-email").value.trim(), document.getElementById("login-password").value); await this.ensureUserProfile(r.user); UI.toast("Logged in!", "success"); } catch (e) { UI.toast(e.message, "error"); } finally { UI.hideLoading(); } },
+      async handleRegister(e) { e.preventDefault(); try { UI.showLoading("Creating Account..."); const n=document.getElementById("reg-name").value.trim(), m=document.getElementById("reg-mobile").value.trim(), em=document.getElementById("reg-email").value.trim(), p=document.getElementById("reg-password").value, rf=document.getElementById("reg-ref").value.trim(); const r = await createUserWithEmailAndPassword(auth, em, p); await this.ensureUserProfile(r.user, { name:n, mobile:m, refCode:rf }); UI.toast("Account created!", "success"); } catch (e) { UI.toast(e.message, "error"); } finally { UI.hideLoading(); } },
+      async handleForgotPassword(e) { e.preventDefault(); try { await sendPasswordResetEmail(auth, document.getElementById("forgot-email").value.trim()); UI.closeModal(); UI.toast("Reset email sent!", "success"); } catch (e) { UI.toast(e.message, "error"); } },
+      async sendQuickResetPass() { try { await sendPasswordResetEmail(auth, State.userProfile.email); UI.toast("Reset link sent!", "success"); } catch (e) { UI.toast(e.message, "error"); } },
+      async handleLogout() { if (State.telegramTimerId) clearInterval(State.telegramTimerId); await signOut(auth); State.userProfile = null; State.entryPopupShown = false; UI.renderAll(); },
+      async handleProfileUpdate(e) { e.preventDefault(); await updateDoc(doc(db, "users", State.userProfile.uid), { name: document.getElementById("edit-name").value.trim(), mobile: document.getElementById("edit-mobile").value.trim() }); UI.closeModal(); UI.toast("Saved!", "success"); },
+
+      async toggleWishlist(prodId) {
+        const u = State.userProfile, cur = [...(u.wishlist || [])], idx = cur.indexOf(prodId);
+        if (idx >= 0) { cur.splice(idx, 1); UI.toast("Removed from Wishlist.", "info"); } else { cur.push(prodId); UI.toast("Added to Wishlist!", "success"); }
+        await updateDoc(doc(db, "users", u.uid), { wishlist: cur });
+      },
+      async addToCart(prodId) {
+        const u = State.userProfile, cart = [...(u.cart || [])];
+        if (!cart.includes(prodId)) { cart.push(prodId); await updateDoc(doc(db, "users", u.uid), { cart }); UI.toast("Added to Cart!", "success"); }
+        else UI.toast("Already in Cart!", "info");
+      },
+      async removeFromCart(prodId) {
+        const u = State.userProfile, cart = (u.cart || []).filter(id => id !== prodId);
+        await updateDoc(doc(db, "users", u.uid), { cart }); UI.openCartModal();
+      },
+
+      async submitAppReview(e, prodId) {
+        e.preventDefault();
+        await addDoc(collection(db, "reviews"), { productId: prodId, userId: State.userProfile.uid, userName: State.userProfile.name, rating: Number(document.getElementById("rev-rating").value), comment: document.getElementById("rev-comment").value.trim(), createdAt: Date.now() });
+        UI.toast("Review posted!", "success"); setTimeout(() => UI.openProductDetails(prodId), 200);
+      },
+
+      async applyCouponCode() {
+        const code = document.getElementById("chk-coupon-input").value.trim().toUpperCase(), ctx = window.__pendingCheckout;
+        if (!code || !ctx) return;
+        let coupon = null;
+        try { const s = await getDoc(doc(db, "coupons", code)); if (s.exists() && s.data().active !== false) coupon = s.data(); } catch (e) {}
+        if (!coupon && code === "AZ10") coupon = { discountPct: 10 };
+        if (!coupon) return UI.toast("Invalid coupon.", "error");
+        State.appliedCoupon = { code, ...coupon };
+        let price = Math.round(ctx.baseBdt * (1 - ctx.vipPct / 100));
+        if (coupon.discountPct) price = Math.round(price * (1 - coupon.discountPct / 100));
+        if (coupon.discountBdt) price = Math.max(1, price - coupon.discountBdt);
+        document.getElementById("chk-final-price").textContent = `৳${price}`;
+        document.getElementById("chk-submit-btn").textContent = `Submit Order (৳${price})`;
+        const msg = document.getElementById("chk-coupon-msg"); msg.textContent = `✓ Coupon ${code} applied!`; msg.classList.remove("hidden");
+      },
+      copyAdminPayNumber() { navigator.clipboard?.writeText((document.getElementById("chk-admin-number")?.textContent || "").split(" ")[0]); UI.toast("Copied!", "success"); },
+
+      async submitOrder(e) {
+        e.preventDefault();
+        const ctx = window.__pendingCheckout; if (!ctx) return;
+        const method = document.getElementById("chk-method").value, senderMobile = document.getElementById("chk-sender-mobile").value.trim(), trxId = document.getElementById("chk-trx").value.trim(), whatsappNumber = document.getElementById("chk-whatsapp").value.trim();
+        if (!/^01[3-9]\d{8}$/.test(whatsappNumber.replace(/^\+?88/, ""))) return UI.toast("Enter valid WhatsApp number.", "error");
+
+        let finalBdt = Math.round(ctx.baseBdt * (1 - ctx.vipPct / 100));
+        if (State.appliedCoupon?.discountPct) finalBdt = Math.round(finalBdt * (1 - State.appliedCoupon.discountPct / 100));
+        if (State.appliedCoupon?.discountBdt) finalBdt = Math.max(1, finalBdt - State.appliedCoupon.discountBdt);
+
+        const prod = State.products.find(p => p.id === ctx.prodId);
+        const order = { orderCode: "ORD-" + Date.now().toString(36).toUpperCase(), userId: State.userProfile.uid, userName: State.userProfile.name, userEmail: State.userProfile.email, productId: ctx.prodId, productName: ctx.name, orderType: ctx.orderType, vipTargetTier: ctx.vipTargetTier, couponUsed: State.appliedCoupon?.code || "", priceBdt: finalBdt, paymentMethod: method, adminNumber: (State.settings.paymentNumbers||{})[method]||"", senderMobile, trxId, whatsappNumber, downloadUrl: prod?.downloadUrl || "", status: "Order Placed", createdAt: Date.now() };
+        UI.showLoading("Placing order...");
+        try {
+          await addDoc(collection(db, "orders"), order);
+          if (ctx.cartItems) await updateDoc(doc(db, "users", State.userProfile.uid), { cart: [] });
+          UI.hideLoading(); UI.openOrderSubmittedPopup(order);
+        } catch (err) { UI.hideLoading(); UI.toast(err.message, "error"); }
+      },
+
+      async executeDailySpin() {
+        if (State.spinning) return;
+        const today = getDhakaDateStr();
+        if (State.taskClaims["daily_spin_date"] === today) return UI.toast("Already spun today!", "info");
+        State.spinning = true; document.getElementById("spin-go-btn").disabled = true;
+        const prizes = [1, 4, 3, 10, 2, 5], idx = Math.floor(Math.random() * prizes.length), wonPts = prizes[idx];
+        State.spinDeg += 1440 + (idx * 60) + 30;
+        document.getElementById("spin-wheel-el").style.transform = `rotate(${State.spinDeg}deg)`;
+        setTimeout(async () => {
+          State.spinning = false;
+          const now = Date.now(), uid = State.userProfile.uid;
+          await setDoc(doc(db, "users", uid, "taskClaims", "daily_spin"), { claimedAt: now, lastDhakaDate: today });
+          await addDoc(collection(db, "transactions"), { txnCode: makeTxnCode(), userId: uid, category: "earned", type: "spin", title: "Daily Spin & Win", points: wonPts, bdt: wonPts * Number(State.settings.conversionRate||30), status: "Unlocked", createdAt: now, unlocksAt: now });
+          await this.syncPublicScore(uid, wonPts);
+          UI.closeModal(); UI.toast(`🎉 You won +${wonPts} PTS!`, "success");
+        }, 3900);
+      },
+
+      startTask(taskId) {
+        if (State.userProfile?.status === "Suspended") return UI.toast("Account suspended.", "error");
+        const task = State.tasks.find(t => t.id === taskId); if (!task) return;
+        if (task.actionType === "referral") return UI.openReferralDashboardModal();
+        const now = Date.now(), today = getDhakaDateStr(), cl = State.taskClaims[task.id] || {};
+        if ((cl.lastDhakaDate === today ? Number(cl.todayCount||0) : 0) >= Number(task.dailyLimit || 1)) return UI.toast("Daily limit reached!", "error");
+
+        if (task.actionType === "quiz" || task.type === "quiz") {
+          const opts = Array.isArray(task.quizOptions) ? task.quizOptions : ["Option A", "Option B"];
+          UI.openModal(`🧠 ${task.title}`, `
+            <p class="fs-13" style="font-weight:700; margin-bottom:12px;">${escapeHtml(task.quizQuestion || task.desc)}</p>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              ${opts.map((o, i) => `<button class="btn btn-outline btn-block" onclick="Actions.submitQuizAnswer('${task.id}', ${i})">${escapeHtml(o)}</button>`).join("")}
+            </div>`);
+          return;
+        }
+
+        const targetLink = safeUrl(task.adUrl);
+        if (!targetLink && task.actionType === "ad" && window.AndroidAdMob && typeof window.AndroidAdMob.showRewardedAd === "function") {
+          window.__pendingAdTask = task; window.AndroidAdMob.showRewardedAd(task.adUnitId || "", task.id); return;
+        }
+        if (targetLink) {
+          window.open(targetLink, "_blank", "noopener,noreferrer");
+          let left = Number(task.durationSec || 5);
+          UI.openModal("Ad Opened — Claim Reward", `<div style="text-align:center;"><div style="font-size:36px;">🌐</div><h4 class="mt-8 text-gold">${escapeHtml(task.title)}</h4><p class="fs-13 text-muted mt-8">অ্যাড ভিজিট করে ফিরে এসে নিচে থেকে Claim করুন।</p><a href="${escapeHtml(targetLink)}" target="_blank" class="btn btn-sm btn-outline mt-8">Re-open Link</a><div style="font-size:26px;font-weight:800;color:var(--gold-400);margin:14px 0;" id="ad-link-timer">${left}s</div><button id="ad-link-claim-btn" class="btn btn-gold btn-block" disabled>Waiting (${left}s)...</button></div>`);
+          const iv = setInterval(() => {
+            left--; const tEl = document.getElementById("ad-link-timer"), bEl = document.getElementById("ad-link-claim-btn");
+            if (!tEl) { clearInterval(iv); return; }
+            if (left > 0) { tEl.textContent = `${left}s`; bEl.textContent = `Waiting (${left}s)...`; }
+            else { clearInterval(iv); tEl.textContent = "Ready!"; bEl.disabled = false; bEl.textContent = `Claim +${task.points} PTS`; bEl.onclick = async () => { UI.closeModal(); await this.creditTaskToFirebase(task); }; }
+          }, 1000);
+          return;
+        }
+        if (task.actionType === "instant") return this.creditTaskToFirebase(task);
+        UI.toast("Admin hasn't set an Ad Link for this slot yet!", "info");
+      },
+
+      async submitQuizAnswer(taskId, idx) {
+        const task = State.tasks.find(t => t.id === taskId); if (!task) return;
+        if (typeof task.correctOptionIndex === "number" && idx !== task.correctOptionIndex) return UI.toast("Wrong answer! Try again.", "error");
+        UI.closeModal(); await this.creditTaskToFirebase(task);
+      },
+
+      async creditTaskToFirebase(task) {
+        const u = State.userProfile, uid = u.uid, now = Date.now(), todayDhaka = getDhakaDateStr();
+        const lockDays = Number(State.settings.lockDays ?? 0), instant = lockDays === 0, pts = Number(task.points || 0);
+        const cl = State.taskClaims[task.id] || {}, todayCount = cl.lastDhakaDate === todayDhaka ? Number(cl.todayCount || 0) : 0;
+
+        UI.showLoading("Verifying & Updating Streak...");
+        try {
+          await setDoc(doc(db, "users", uid, "taskClaims", task.id), { claimedAt: now, lastDhakaDate: todayDhaka, todayCount: todayCount + 1, slot: task.slot || 0 }, { merge: true });
+          await addDoc(collection(db, "transactions"), { txnCode: makeTxnCode(), userId: uid, category: "earned", type: "task", title: task.title, points: pts, bdt: pts * Number(State.settings.conversionRate || 30), status: instant ? "Unlocked" : "Pending", createdAt: now, unlocksAt: now + (lockDays * DAY_MS) });
+
+          let streakBonus = 0;
+          if (task.countsForStreak !== false && u.lastActiveDhakaDate !== todayDhaka) {
+            const diff = getDhakaDayDiff(u.lastActiveDhakaDate, todayDhaka), newStreak = diff === 1 ? (Number(u.currentStreak || 0) + 1) : 1, longest = Math.max(Number(u.longestStreak || 0), newStreak), cycle = Math.floor(newStreak / 7);
+            let lastCyclePaid = Number(u.lastStreakCyclePaid || 0);
+
+            await setDoc(doc(db, "users", uid, "streakHistory", todayDhaka), { date: todayDhaka, dayNumber: ((newStreak - 1) % 7) + 1, streakTotal: newStreak, completedAt: now });
+
+            if (newStreak > 0 && newStreak % 7 === 0 && cycle > lastCyclePaid) {
+              streakBonus = Number(State.settings.streak7DayBonus ?? 15);
+              lastCyclePaid = cycle;
+              await addDoc(collection(db, "transactions"), { txnCode: makeTxnCode(), userId: uid, category: "streak", type: "streak_reward", title: `7-Day Streak Cycle #${cycle}`, points: streakBonus, bdt: streakBonus * Number(State.settings.conversionRate || 30), status: "Unlocked", createdAt: now, unlocksAt: now });
+              await addDoc(collection(db, "notifications"), { userId: uid, title: "🎉 7-Day Streak Completed!", message: `You earned +${streakBonus} PTS streak bonus!`, read: false, createdAt: now });
+            }
+
+            await updateDoc(doc(db, "users", uid), { currentStreak: newStreak, longestStreak: longest, lastActiveDhakaDate: todayDhaka, lastStreakCyclePaid: lastCyclePaid });
+
+            if (u.referredBy) {
+              const refSnap = await getDoc(doc(db, "referrals", uid));
+              if (refSnap.exists()) {
+                const r = refSnap.data();
+                if (r.status === "Pending" && !r.bonusCredited && r.lastActiveDhakaDate !== todayDhaka) {
+                  const rDiff = getDhakaDayDiff(r.lastActiveDhakaDate, todayDhaka), nextRefDays = rDiff === 1 ? (Number(r.consecutiveDays || 0) + 1) : 1, reqDays = Number(State.settings.referralRequiredDays || r.requiredDays || 7);
+                  if (nextRefDays >= reqDays) {
+                    const bonus = Number(State.settings.referralBonusPoints || 10);
+                    await updateDoc(doc(db, "referrals", uid), { consecutiveDays: nextRefDays, lastActiveDhakaDate: todayDhaka, status: "Qualified", bonusCredited: true, bonusAmount: bonus, qualifiedAt: now });
+                    await updateDoc(doc(db, "users", r.inviterUid), { qualifiedReferralCount: increment(1), totalEarnedPoints: increment(bonus) });
+                    await addDoc(collection(db, "transactions"), { txnCode: makeTxnCode(), userId: r.inviterUid, category: "referral", type: "referral_bonus", title: `Qualified Referral: ${u.name}`, points: bonus, bdt: bonus * Number(State.settings.conversionRate||30), status: "Unlocked", createdAt: now, unlocksAt: now });
+                    await addDoc(collection(db, "notifications"), { userId: r.inviterUid, title: "🤝 Referral Qualified!", message: `${u.name} completed ${reqDays} active days! +${bonus} PTS credited.`, read: false, createdAt: now });
+                  } else {
+                    await updateDoc(doc(db, "referrals", uid), { consecutiveDays: nextRefDays, lastActiveDhakaDate: todayDhaka });
+                  }
+                }
+              }
+            }
+          }
+
+          await this.syncPublicScore(uid, pts + streakBonus);
+          UI.hideLoading();
+          UI.toast(streakBonus ? `🎉 7-Day Streak! +${pts + streakBonus} PTS added!` : `+${pts} PTS added!`, "success");
+        } catch (err) { UI.hideLoading(); UI.toast(err.message, "error"); }
+      },
+
+      async syncPublicScore(uid, addPts) {
+        const u = State.userProfile, wk = getDhakaWeekKey(), mk = getDhakaMonthKey();
+        const newLife = Number(u.totalEarnedPoints || 0) + addPts, newWk = (u.weeklyKey === wk ? Number(u.weeklyPoints || 0) : 0) + addPts, newMo = (u.monthKey === mk ? Number(u.monthlyPoints || 0) : 0) + addPts;
+        const achs = new Set(Array.isArray(u.achievements) ? u.achievements : ["verified_member"]);
+        achs.add("first_task");
+        if (Object.keys(State.taskClaims).length >= 25) achs.add("task_master");
+        if (Number(u.currentStreak || 0) >= 7) achs.add("streak_champion");
+
+        await updateDoc(doc(db, "users", uid), { totalEarnedPoints: newLife, weeklyKey: wk, weeklyPoints: newWk, monthKey: mk, monthlyPoints: newMo, achievements: Array.from(achs) });
+        await setDoc(doc(db, "public_leaderboard", uid), { uid, name: u.name, vipTier: u.vipTier || "Bronze", totalEarnedPoints: newLife, weeklyPoints: newWk, monthlyPoints: newMo, qualifiedReferralCount: Number(u.qualifiedReferralCount || 0), updatedAt: Date.now() }, { merge: true });
+      },
+
+      async fetchLeaderboard(tab) {
+        try {
+          const snap = await getDocs(collection(db, "public_leaderboard"));
+          if (!snap.empty) {
+            return snap.docs.map(d => d.data()).map(x => ({
+              name: x.uid === State.userProfile?.uid ? `${x.name} (You)` : x.name,
+              vipTier: x.vipTier || "Bronze",
+              score: tab === "referral" ? Number(x.qualifiedReferralCount || 0) : tab === "weekly" ? Number(x.weeklyPoints || 0) : tab === "monthly" ? Number(x.monthlyPoints || 0) : Number(x.totalEarnedPoints || 0)
+            })).sort((a,b) => b.score - a.score).slice(0, 10);
+          }
+        } catch (e) {}
+        return [{ name: `${State.userProfile.name} (You)`, vipTier: State.userProfile.vipTier || "Bronze", score: tab === "referral" ? State.referrals.filter(r=>r.status==="Qualified").length : UI.computeBalances().lifetime }];
+      },
+
+      downloadReceipt(txId) {
+        const t = State.transactions.find(x => x.id === txId); if (!t) return;
+        const txnCode = t.txnCode || ("TXN-" + String(t.id || t.createdAt).slice(-6).toUpperCase());
+        const c = document.createElement("canvas"); c.width = 640; c.height = 420;
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = "#070b17"; ctx.fillRect(0, 0, 640, 420); ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 4; ctx.strokeRect(14, 14, 612, 392);
+        ctx.fillStyle = "#fde68a"; ctx.font = "bold 24px sans-serif"; ctx.fillText("AZ STORE — TRANSACTION RECEIPT", 36, 60);
+        ctx.fillStyle = "#94a3b8"; ctx.font = "15px sans-serif"; ctx.fillText(`TXN ID: ${txnCode}   |   UID: ${State.userProfile.uniqueId}`, 36, 100);
+        ctx.fillStyle = "#f8fafc"; ctx.font = "bold 19px sans-serif"; ctx.fillText(`User: ${State.userProfile.name}`, 36, 148); ctx.fillText(`Details: ${t.title}`, 36, 185);
+        ctx.fillStyle = "#fbbf24"; ctx.fillText(`Amount: ${t.points} PTS  (৳${t.bdt || (t.points*30)})`, 36, 232);
+        ctx.fillStyle = "#10b981"; ctx.fillText(`Status: ${t.status}`, 36, 275);
+        ctx.fillStyle = "#94a3b8"; ctx.font = "14px sans-serif"; ctx.fillText(`Date: ${new Date(t.createdAt).toLocaleString()}`, 36, 340);
+        const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.download = `${txnCode}-AZSTORE.png`; a.click();
+        UI.toast("Receipt downloaded!", "success");
+      },
+
+      async handleWithdrawal(e) {
+        e.preventDefault();
+        const bal = UI.computeBalances(), minWd = Number(State.settings.minWithdrawalPoints || 5), points = Number(document.getElementById("wd-points").value), mobile = document.getElementById("wd-mobile").value.trim(), method = document.getElementById("wd-method").value, userName = document.getElementById("wd-name").value.trim();
+        if (points < minWd) return UI.toast(`Minimum withdrawal is ${minWd} PTS.`, "error");
+        if (points > bal.available) return UI.toast(`Insufficient Balance (${bal.available} PTS).`, "error");
+        if (!/^01[3-9]\d{8}$/.test(mobile)) return UI.toast("Enter valid 11-digit BD number.", "error");
+        const uid = State.userProfile.uid, now = Date.now(), bdt = points * Number(State.settings.conversionRate || 30), txnCode = makeTxnCode();
+        UI.showLoading("Submitting withdrawal...");
+        try {
+          await addDoc(collection(db, "withdrawals"), { userId: uid, userName, method, mobile, points, bdt, txnCode, status: "Pending", createdAt: now });
+          await addDoc(collection(db, "transactions"), { txnCode, userId: uid, category: "withdrawal", type: "withdrawal", title: `Withdraw (${method} • ${mobile})`, points, bdt, status: "Pending", createdAt: now });
+          document.getElementById("wd-points").value = ""; UI.updateWithdrawEstimate();
+          UI.toast(`Withdrawal (৳${bdt}) submitted!`, "success");
+        } catch (err) { UI.toast(err.message, "error"); } finally { UI.hideLoading(); }
+      },
+
+      async createSupportTicket(e) {
+        e.preventDefault();
+        const subject = document.getElementById("tkt-subject").value, msg = document.getElementById("tkt-msg").value.trim(), now = Date.now();
+        UI.showLoading("Sending ticket...");
+        try { const ref = await addDoc(collection(db, "support_tickets"), { userId: State.userProfile.uid, userName: State.userProfile.name, userEmail: State.userProfile.email, subject, status: "Open", createdAt: now, updatedAt: now, messages: [{ sender: "user", text: msg, time: now }] }); UI.hideLoading(); UI.toast("Ticket sent!", "success"); UI.openTicketThread(ref.id); }
+        catch (err) { UI.hideLoading(); UI.toast(err.message, "error"); }
+      },
+      async replyToTicket(e, id) { e.preventDefault(); const inp = document.getElementById("tkt-reply-input"), text = inp.value.trim(), t = State.tickets.find(x => x.id === id); if (!t || !text) return; inp.value = ""; await updateDoc(doc(db, "support_tickets", id), { messages: [...(t.messages||[]), { sender:"user", text, time:Date.now() }], status:"Open", updatedAt:Date.now() }); },
+      openTelegramChannel() { window.open(safeUrl(State.settings.telegramChannelUrl) || "https://t.me/", "_blank"); },
+      openAdminWhatsApp(appName="", trxId="") { const wa = String(State.settings.adminWhatsapp || "8801700000000").replace(/\D/g, ""); window.open(`https://wa.me/${wa}?text=${encodeURIComponent(appName ? `Hello Admin, I ordered "${appName}" (TrxID: ${trxId}).` : `Hello Admin, I need help with AZ STORE.`)}`, "_blank"); },
+      copyReferralLink() { navigator.clipboard?.writeText(`${location.origin}${location.pathname}?ref=${State.userProfile.referralCode}`); UI.toast("Referral link copied!", "success"); },
+      shareReferralLink() { const url = `${location.origin}${location.pathname}?ref=${State.userProfile.referralCode}`; if (navigator.share) navigator.share({ title:"Join AZ STORE", text:`Join AZ STORE with my referral code ${State.userProfile.referralCode}!`, url }); else this.copyReferralLink(); }
+    };
+
+    window.onAndroidRewardedAdCompleted = async (taskId) => { if (window.__pendingAdTask?.id === taskId) { await Actions.creditTaskToFirebase(window.__pendingAdTask); window.__pendingAdTask = null; } };
+    window.UI = UI; window.Actions = Actions;
+
+    window.addEventListener("DOMContentLoaded", () => {
+      UI.applyThemeAndLang();
+      const ref = new URLSearchParams(window.location.search).get("ref");
+      if (ref) { localStorage.setItem("pending_ref_code", ref); document.getElementById("reg-ref").value = ref; }
+      document.getElementById("firebase-status-pill").innerHTML = `<span style="color:#10b981;">Connected to project-6805e • AZ STORE Ready</span>`;
+      onAuthStateChanged(auth, async (user) => {
+        if (user) { UI.showLoading("Loading AZ STORE..."); State.userProfile = await Actions.ensureUserProfile(user); Actions.subscribeToFirebaseData(user.uid); UI.hideLoading(); UI.renderAll(); }
+        else { State.userProfile = null; State.unsubscribers.forEach(u => u()); UI.renderAll(); }
+      });
+    });
+  </script>
+</body>
+</html>
